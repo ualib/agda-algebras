@@ -63,7 +63,7 @@ open import Relation.Binary                     using  ( Setoid ; IsEquivalence 
 open import Relation.Nullary.Decidable          using  ( Dec ; _×?_ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                         using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures              using ( 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Algebras.Basic            using  ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite           using  ( FiniteAlgebra )
 open import Setoid.Congruences.Basic         using  ( Con ; reflexive ; is-equivalence )

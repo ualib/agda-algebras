@@ -94,12 +94,13 @@ open import Relation.Nullary.Decidable              using ( map′ ; _×?_ ; _�
                                                           ; _→?_ ; ¬? ; decidable-stable )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras                     using ( Algebra ; 𝕌[_] ; 𝔻[_] )
+open import Overture.Signatures                 using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic               using ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite              using ( FiniteAlgebra ; all²? ; exists? )
 open import Setoid.Congruences.Basic            using ( Con ; _╱_ ; reflexive
                                                       ; is-equivalence ; 𝟘[_] )
-open import Setoid.Congruences.Finite           using ( DecCon ; ConRel ; FiniteCongruencesᵈ
+open import Setoid.Congruences.Finite.Basic     using ( DecCon ; ConRel )
+open import Setoid.Congruences.Finite.Decidable using ( FiniteCongruencesᵈ
                                                       ; FiniteAlgebra→FiniteCongruencesᵈ )
 open import Setoid.Congruences.Lattice          using ( _≑_ ; _⊆_ )
 open import Setoid.Congruences.Monolith         using ( Nontrivial ; Trivial )

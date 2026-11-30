@@ -20,7 +20,7 @@ module Setoid.Functions.Surjective where
 
 -- Imports from Agda and the Agda Standard Library --------------------------
 open import Agda.Primitive   using () renaming ( Set to Type )
-open import Data.Product     using ( _,_ ; Σ-syntax )
+open import Data.Product     using ( _,_ ; Σ-syntax ; proj₁ ; proj₂ )
 open import Function         using ( Surjection ; IsSurjection ; _$_ ; _∘_ )
                              renaming ( Func to _⟶_ )
 open import Level            using ( _⊔_ ; Level )
@@ -32,7 +32,6 @@ open import Function.Construct.Composition renaming ( isSurjection to isOnto )
 import Function.Definitions as FD
 
 -- Imports from agda-algebras -----------------------------------------------
-open import Overture                   using ( proj₁ ; proj₂ )
 open import Setoid.Functions.Basic     using ( _⊙_ )
 open import Setoid.Functions.Inverses  using ( Img_∋_ ; Image_∋_ ; Inv ; InvIsInverseʳ )
 

@@ -68,9 +68,9 @@ open import Level                                  using ( Level ; _⊔_ )
 open import Relation.Binary                        using ( Setoid ; IsEquivalence ; _⇒_ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras                     using ( Algebra ; ov ; 𝕌[_] ; 𝔻[_]
-                                                      ; _×ᴬ_ )
+open import Overture.Signatures                 using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic               using ( Algebra ; ov ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Products            using ( _×ᴬ_ )
 open import Setoid.Congruences.Basic            using ( Con ; mkcon ; _╱_ ; reflexive
                                                       ; is-equivalence ; is-compatible )
 open import Setoid.Congruences.Lattice          using ( _≑_ )

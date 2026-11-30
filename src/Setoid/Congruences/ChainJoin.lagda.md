@@ -64,8 +64,8 @@ open import Relation.Binary.PropositionalEquality  using  ( _≡_ ; _≢_ ; refl
 open import Relation.Nullary.Decidable             using  ( yes ; no )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                       using  ( OperationSymbolsOf ; ArityOf
-                                                  ; 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures            using  ( OperationSymbolsOf ; ArityOf ; 𝓞 ; 𝓥
+                                                  ; Signature )
 open import Setoid.Algebras.Basic          using  ( Algebra ; 𝔻[_] ; 𝕌[_] ; _^_ )
 open import Setoid.Congruences.Basic       using  ( Con ; mkcon ; _∣≈_ ; reflexive
                                                   ; is-equivalence ; is-compatible )

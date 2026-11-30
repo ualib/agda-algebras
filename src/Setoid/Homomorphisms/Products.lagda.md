@@ -35,13 +35,14 @@ module Setoid.Homomorphisms.Products where
 -- Imports from Agda and the Agda Standard Library --------------------------
 open import Agda.Primitive              using () renaming ( Set to Type )
 open import Function                    using () renaming ( Func to _⟶_ )
-open import Data.Product                using ( _,_ )
+open import Data.Product                using ( _,_ ; proj₁ ; proj₂ )
 open import Level                       using ( Level )
 open import Relation.Binary             using ( Setoid )
 
 -- Imports from the Agda Universal Algebras Library ----------------------
-open import Overture                    using ( proj₁ ; proj₂ ; 𝓞 ; 𝓥 ; Signature)
-open import Setoid.Algebras             using ( Algebra ; ⨅ ; 𝔻[_] ; _×ᴬ_ )
+open import Overture.Signatures         using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic       using ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Products    using ( ⨅ ; _×ᴬ_ )
 open import Setoid.Homomorphisms.Basic  using ( hom ; IsHom )
 
 open _⟶_ using ( cong )  renaming ( to to _⟨$⟩_ )

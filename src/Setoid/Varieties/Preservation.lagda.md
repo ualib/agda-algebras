@@ -30,14 +30,15 @@ open import Relation.Binary        using ( Setoid )
 open import Relation.Unary         using ( Pred ; _⊆_ ; _∈_ )
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture                           using  ( 𝑆 )
-open import Overture.Terms                     using  ( Term )
-open import Setoid.Algebras                    using  ( Algebra ; ov ; ⨅ )
-open import Setoid.Homomorphisms               using  ( ≅⨅⁺-refl ; ≅-refl
-                                                      ; IdHomImage ; ≅-sym )
-open import Setoid.Subalgebras                 using  ( _≤_ ; ⨅-≤ ; ≅-trans-≤
-                                                      ; ≤-reflexive )
-open import Setoid.Terms                       using  ( module Environment)
+open import Overture.Signatures                using  ( 𝑆 )
+open import Overture.Terms.Basic               using  ( Term )
+open import Setoid.Algebras.Basic              using  ( Algebra ; ov )
+open import Setoid.Algebras.Products           using  ( ⨅ )
+open import Setoid.Homomorphisms.HomomorphicImages using  ( IdHomImage )
+open import Setoid.Homomorphisms.Isomorphisms  using  ( ≅⨅⁺-refl ; ≅-refl ; ≅-sym )
+open import Setoid.Subalgebras.Basic           using  ( _≤_ )
+open import Setoid.Subalgebras.Properties      using  ( ⨅-≤ ; ≅-trans-≤ ; ≤-reflexive )
+open import Setoid.Terms.Basic                 using  ( module Environment )
 open import Setoid.Varieties.Closure           using  ( H ; S ; P ; V ; S-expa ; H-expa
                                                       ; P-expa ; V-expa ; Level-closure )
 open import Setoid.Varieties.Properties        using  ( ⊧-H-invar ; ⊧-S-invar

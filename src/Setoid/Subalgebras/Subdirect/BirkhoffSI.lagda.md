@@ -46,9 +46,9 @@ open import Data.Product  using ( _×_ ; _,_ ; Σ-syntax )
 open import Level         using ( Level ; _⊔_ ) renaming ( suc to lsuc )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Algebras                     using  ( Algebra )
-open import Setoid.Congruences                  using  ( Con ; _╱_ )
+open import Overture.Signatures                 using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Algebras.Basic               using  ( Algebra )
+open import Setoid.Congruences.Basic            using  ( Con ; _╱_ )
 open import Setoid.Congruences.Monolith         using  ( IsSubdirectlyIrreducible )
 open import Setoid.Subalgebras.Subdirect.Basic  using  ( SubdirectEmbedding ; Separates
                                                        ; separating→SubdirectEmbedding )

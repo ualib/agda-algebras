@@ -31,11 +31,16 @@ open import Relation.Binary        using ( Setoid )
 open import Relation.Unary         using ( Pred ; _∈_ ; _⊆_ )
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture               using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Algebras        using  ( Algebra ; ov ; Lift-Alg ; ⨅ )
-open import Setoid.Homomorphisms
-open import Setoid.Subalgebras     using  ( _≤_ ; ≤-trans ; ≤-reflexive
-                                          ; ≤-trans-≅ ; ≅-trans-≤ ; ≤-Lift )
+open import Overture.Signatures    using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Algebras.Basic  using  ( Algebra ; ov ; Lift-Alg )
+open import Setoid.Algebras.Products using  ( ⨅ )
+open import Setoid.Homomorphisms.Basic using  ( IsHom )
+open import Setoid.Homomorphisms.HomomorphicImages using  ( _IsHomImageOf_ ; IdHomImage
+                                                          ; HomImage-≅ ; Lift-HomImage-lemma )
+open import Setoid.Homomorphisms.Isomorphisms using  ( _≅_ ; Lift-≅ ; ≅-sym ; ≅-trans ; ⨅≅⨅ℓρ )
+open import Setoid.Subalgebras.Basic using  ( _≤_ )
+open import Setoid.Subalgebras.Properties using  ( ≤-trans ; ≤-reflexive ; ≤-trans-≅ ; ≅-trans-≤
+                                                 ; ≤-Lift )
 open _⟶_ renaming ( to to _⟨$⟩_ )
 ```
 -->

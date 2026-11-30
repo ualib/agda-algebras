@@ -116,7 +116,7 @@ open import Data.List.Membership.Propositional.Properties
   using ( ∈-allFin ; ∈-map⁺ ; ∈-concat⁺′ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using  ( 𝓞 ; 𝓥 ; Signature ; ArityOf
+open import Overture.Signatures                 using  ( 𝓞 ; 𝓥 ; Signature ; ArityOf
                                                        ; OperationSymbolsOf )
 open import Setoid.Algebras.Basic               using  ( Algebra ; 𝕌[_] ; 𝔻[_] ; _^_ )
 open import Setoid.Algebras.Finite              using  ( FiniteAlgebra )

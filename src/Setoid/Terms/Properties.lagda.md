@@ -39,7 +39,7 @@ module Setoid.Terms.Properties where
 open import Agda.Primitive   using () renaming ( Set to Type )
 
 -- Imports from the Agda Standard Library -------------------------------------
-open import Data.Product                           using ( _,_ )
+open import Data.Product                           using ( _,_ ; proj₁ ; proj₂ )
 open import Function.Bundles                       using () renaming ( Func to _⟶_ )
 open import Function.Base                          using ( _∘_ )
 open import Level                                  using ( Level )
@@ -48,12 +48,13 @@ open import Relation.Binary.PropositionalEquality  using ( setoid; cong; refl)
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture              using  ( proj₁ ; proj₂ ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Overture.Terms        using  ( Term )
-open import Setoid.Algebras       using  ( Algebra ; 𝕌[_] ; 𝔻[_] ; _^_ )
-open import Setoid.Functions      using  ( Img_∋_ ; eq ; isSurj ; IsSurjective
-                                         ; isSurj→IsSurjective )
-open import Setoid.Homomorphisms  using  ( hom ; compatible-map ; IsHom ; ⊙-hom )
+open import Overture.Signatures   using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic  using  ( Term )
+open import Setoid.Algebras.Basic using  ( Algebra ; 𝕌[_] ; 𝔻[_] ; _^_ )
+open import Setoid.Functions.Inverses using  ( Img_∋_ ; eq )
+open import Setoid.Functions.Surjective using  ( isSurj ; IsSurjective ; isSurj→IsSurjective )
+open import Setoid.Homomorphisms.Basic using  ( hom ; compatible-map ; IsHom )
+open import Setoid.Homomorphisms.Properties using  ( ⊙-hom )
 open import Setoid.Terms.Basic    using  ( 𝑻 ; _≐_  ; ≐-isRefl )
 
 open Term

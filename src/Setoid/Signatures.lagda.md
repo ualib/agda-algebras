@@ -48,7 +48,7 @@ open import Relation.Binary  using ( Setoid ; IsEquivalence )
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
 
 -- Imports from the Agda Universal Algebra Library ----------------------
-open import Overture  using ( 𝓞 ; 𝓥 ; Signature ; OperationSymbolsOf ; ArityOf )
+open import Overture.Signatures using ( 𝓞 ; 𝓥 ; Signature ; OperationSymbolsOf ; ArityOf )
 
 private variable α ρ : Level
 

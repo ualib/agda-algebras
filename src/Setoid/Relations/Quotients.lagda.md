@@ -31,7 +31,7 @@ module Setoid.Relations.Quotients where
 
 -- Imports from Agda and the Agda Standard Library  -------------------------------
 open import Agda.Primitive    using () renaming ( Set to Type )
-open import Data.Product      using ( Σ-syntax ) renaming ( _×_ to _∧_ )
+open import Data.Product      using ( Σ-syntax ; proj₁ ; proj₂ ) renaming ( _×_ to _∧_ )
 open import Function          using ( id ) renaming ( Func to _⟶_ )
 open import Level using ( Level ; _⊔_ ; suc )
 open import Relation.Binary   using ( IsEquivalence ) renaming ( Rel to BinaryRel )
@@ -41,7 +41,7 @@ open import Relation.Binary.PropositionalEquality as ≡
                               using ( _≡_ )
 
 -- Imports from agda-algebras -----------------------------------------------------
-open import Overture                   using ( proj₁ ; proj₂ ; [_] ; Equivalence )
+open import Overture.Relations         using ( [_] ; Equivalence )
 open import Setoid.Relations.Discrete  using ( fker )
 
 private variable α β ρᵃ ρᵇ ℓ : Level

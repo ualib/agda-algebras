@@ -30,7 +30,7 @@ module Setoid.Subalgebras.Properties where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- Imports from the Agda Standard Library -------------------------------------------
-open import Data.Product              using ( _,_ )
+open import Data.Product              using ( _,_ ; proj₁ ; proj₂ )
 open import Function                  using ( _∘_ )  renaming ( Func to _⟶_ )
 open import Level                     using ( Level ; _⊔_ )
 open import Relation.Binary           using ( Setoid )
@@ -40,14 +40,16 @@ import Relation.Binary.Structures as RelStructs
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ----------------------------------
-open import Overture                  using  ( proj₁ ; proj₂ ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Algebras           using  ( Algebra ; Lift-Algˡ ; Lift-Algʳ
-                                             ; Lift-Alg ; ov ; ⨅ ; 𝔻[_] )
-open import Setoid.Functions          using  ( id-is-injective ; IsInjective ; ⊙-injective )
-open import Setoid.Homomorphisms      using  ( hom ; IsHom ; 𝒾𝒹 ; ⊙-hom ; _≅_
-                                             ; ≅toInjective ; ≅fromInjective ; mkiso
-                                             ; ≅-sym ; ≅-refl ; ≅-trans
-                                             ; Lift-≅ˡ ; Lift-≅ ; Lift-≅ʳ)
+open import Overture.Signatures       using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Algebras.Basic     using  ( Algebra ; Lift-Algˡ ; Lift-Algʳ ; Lift-Alg ; ov
+                                             ; 𝔻[_] )
+open import Setoid.Algebras.Products  using  ( ⨅ )
+open import Setoid.Functions.Injective using  ( id-is-injective ; IsInjective ; ⊙-injective )
+open import Setoid.Homomorphisms.Basic using  ( hom ; IsHom ; 𝒾𝒹 )
+open import Setoid.Homomorphisms.Isomorphisms using  ( _≅_ ; ≅toInjective ; ≅fromInjective ; mkiso
+                                                     ; ≅-sym ; ≅-refl ; ≅-trans ; Lift-≅ˡ ; Lift-≅
+                                                     ; Lift-≅ʳ )
+open import Setoid.Homomorphisms.Properties using  ( ⊙-hom )
 open import Setoid.Subalgebras.Basic  using  ( _≤_ ; _≥_ ; _≤c_ )
 
 private variable α ρᵃ β ρᵇ γ ρᶜ ι : Level

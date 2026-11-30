@@ -35,13 +35,17 @@ open import Relation.Binary                        using  ( Setoid )
 open import Relation.Binary.PropositionalEquality  using  ( _≡_ ; refl )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                  using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Algebras           using  ( Algebra ; ⨅ ; 𝔻[_] )
-open import Setoid.Congruences        using  ( Con ; _╱_ )
-open import Setoid.Functions          using  ( IsInjective ; IsSurjective )
+open import Overture.Signatures       using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Algebras.Basic     using  ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Products  using  ( ⨅ )
+open import Setoid.Congruences.Basic  using  ( Con ; _╱_ )
+open import Setoid.Functions.Injective using  ( IsInjective )
+open import Setoid.Functions.Surjective using  ( IsSurjective )
 
-open import Setoid.Homomorphisms      using  ( hom ; IsEpi ; 𝒾𝒹 ; ⊙-hom ; ⨅-hom-co
-                                             ; πhom ; πepi ; ⨅-proj )
+open import Setoid.Homomorphisms.Basic using  ( hom ; IsEpi ; 𝒾𝒹 )
+open import Setoid.Homomorphisms.Kernels using  ( πhom ; πepi )
+open import Setoid.Homomorphisms.Products using  ( ⨅-hom-co ; ⨅-proj )
+open import Setoid.Homomorphisms.Properties using  ( ⊙-hom )
 open import Setoid.Subalgebras.Basic  using  ( _≤_ )
 
 

@@ -47,8 +47,9 @@ open import Relation.Binary  using ( Setoid ; IsEquivalence )
 open import Relation.Binary.PropositionalEquality using ( refl )
 
 -- Imports from the Agda Universal Algebras Library ------------------------------
-open import Overture               using ( _|:_ ; Equivalence ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Relations       using ( ⟪_⟫ ; _/_ ; ⟪_∼_⟫-elim )
+open import Overture.Relations     using ( _|:_ ; Equivalence )
+open import Overture.Signatures    using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Relations.Quotients using ( ⟪_⟫ ; _/_ ; ⟪_∼_⟫-elim )
 open import Setoid.Algebras.Basic  using ( ov ; Algebra ; 𝔻[_] ; 𝕌[_] ; _^_ )
 
 private variable α ρ ℓ : Level

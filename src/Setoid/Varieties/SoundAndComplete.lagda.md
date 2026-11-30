@@ -31,11 +31,11 @@ open import Relation.Binary.PropositionalEquality using ( refl )
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture           using ( OperationSymbolsOf ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Overture.Terms     using ( Term )
-open import Setoid.Algebras    using ( Algebra ; ov ; 𝔻[_] )
+open import Overture.Signatures using ( OperationSymbolsOf ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic using ( Term )
+open import Setoid.Algebras.Basic using ( Algebra ; ov ; 𝔻[_] )
 open import Setoid.Signatures  using ( ⟨_⟩ )
-open import Setoid.Terms       using ( module Environment ; Sub ; _[_] )
+open import Setoid.Terms.Basic using ( module Environment ; Sub ; _[_] )
 
 open Setoid  using ( Carrier ; _≈_ ; isEquivalence )
 open _⟶_     renaming ( to to _⟨$⟩_ )

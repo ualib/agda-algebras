@@ -115,9 +115,8 @@ open import Relation.Nullary.Decidable              using  ( Dec ; yes ; no ; do
                                                            ; _×?_ ; _→?_ ; ¬? )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                                using  ( 𝓞 ; 𝓥 ; Signature
-                                                           ; OperationSymbolsOf
-                                                           ; ArityOf )
+open import Overture.Signatures                     using  ( 𝓞 ; 𝓥 ; Signature
+                                                           ; OperationSymbolsOf ; ArityOf )
 open import Overture.BooleanFolds                   using  ( allᵈ ; allᵈ-sound
                                                            ; allᵈ-complete ; decideᵇ )
 open import Setoid.Algebras.Basic                   using  ( Algebra ; 𝕌[_]
@@ -129,8 +128,8 @@ open import Setoid.Congruences.Generation           using  ( Gen ; Cg ; base ; r
                                                            ; symmetric ; transitive
                                                            ; compatible ; Cg-least )
 open import Setoid.Congruences.Lattice              using  ( _≑_ )
-open import Setoid.Congruences.Presented            using  ( fromPairs ; allVecs
-                                                           ; ∈-allVecs )
+open import Setoid.Congruences.Presented.Basic      using  ( fromPairs )
+open import Setoid.Congruences.Presented.Decidable  using  ( allVecs ; ∈-allVecs )
 open import Setoid.Congruences.Certificates.Schema  using  ( ParentVec ; parent
                                                            ; IdempotentParent
                                                            ; forestEdges

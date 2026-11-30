@@ -40,7 +40,8 @@ open import Relation.Binary   using ( Setoid ; IsEquivalence ; _⇒_ )
 open import Relation.Nullary  using ( ¬_ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                    using  ( 𝑆 ; ∃-syntax )
+open import Overture.Basic              using  ( ∃-syntax )
+open import Overture.Signatures         using  ( 𝑆 )
 open import Setoid.Algebras.Basic       using  ( ov ; Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Congruences.Basic    using  ( Con ; mkcon ; _∣≈_ ; reflexive
                                                ; is-equivalence ; is-compatible )

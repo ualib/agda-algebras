@@ -117,15 +117,15 @@ open import Relation.Binary.PropositionalEquality          using  ( cong ; refl 
 open import Relation.Nullary.Decidable                     using  ( Dec ; does ; T? )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                                  using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Signatures                       using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 open import Setoid.Algebras.Basic                     using  ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite                    using  ( FiniteAlgebra )
 open import Setoid.Congruences.Basic                  using  ( Con )
 open import Setoid.Congruences.Finite.Basic           using  ( DecCon ; ConRel )
 open import Setoid.Congruences.Generation             using  ( Cg ; Gen ; base ; Cg-least )
 open import Setoid.Congruences.Lattice                using  ( _≑_ )
-open import Setoid.Congruences.Presented              using  ( fromPairs ; con-resp-≈
-                                                             ; Cg-DecCon ; does-in ; does-out )
+open import Setoid.Congruences.Presented.Basic        using  ( fromPairs ; con-resp-≈ )
+open import Setoid.Congruences.Presented.Decidable    using  ( Cg-DecCon ; does-in ; does-out )
 open import Setoid.Signatures.Finite                  using  ( FiniteSignature )
 
 private variable α ρ ℓ : Level

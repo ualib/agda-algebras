@@ -58,7 +58,7 @@ open import Relation.Nullary      using ( Dec ; yes )
 open import Relation.Nullary.Decidable.Core  using ( map′ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture               using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures    using ( 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Algebras.Basic  using ( Algebra ; 𝕌[_] ; 𝔻[_] )
 
 open Algebra  using ( Domain ; Interp )

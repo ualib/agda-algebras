@@ -77,7 +77,7 @@ open import Relation.Binary.PropositionalEquality  using  ( refl )
 open import Relation.Nullary                       using  ( Dec ; yes ; no )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                       using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Signatures            using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 open import Setoid.Algebras.Basic          using ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite         using ( 𝟏 )
 open import Setoid.Congruences.Basic       using ( Con ; mkcon ; reflexive ; 𝟘[_] )
