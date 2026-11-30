@@ -36,7 +36,7 @@ open import Relation.Binary.PropositionalEquality  using ( refl )
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Classical.Signatures.Monoid            using ( Sig-Monoid ; ∙-Op ; ε-Op )
 open import Classical.Equations                    using ( Associative ; LeftIdentity ; RightIdentity )
-open import Overture.Terms {𝑆 = Sig-Monoid}        using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Monoid}  using ( Term )
 ```
 -->
 

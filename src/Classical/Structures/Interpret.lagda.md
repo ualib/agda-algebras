@@ -51,8 +51,7 @@ open import Relation.Binary                        using ( Setoid )
 open import Relation.Binary.PropositionalEquality  using ( refl )
 
 -- Imports from the Agda Universal Algebra Library --------------------------------
-open import Overture                using ( 𝓞 ; 𝓥 ; Signature )
-open import Overture.Signatures     using ( OperationSymbolsOf ; ArityOf )
+open import Overture.Signatures     using ( OperationSymbolsOf ; ArityOf ; 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Algebras.Basic   using ( Algebra ; 𝔻[_] ; 𝕌[_] ; _^_ )
 
 open Func renaming ( to to _⟨$⟩_ )

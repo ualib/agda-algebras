@@ -48,7 +48,7 @@ open import Classical.Theories.Semilattice             using  ( Eq-Semilattice
                                                               ; Th-Semilattice ; idem )
                                                        renaming ( assoc to assocˢˡ
                                                                 ; comm  to commˢˡ )
-open import Overture.Terms {𝑆 = Sig-Magma}             using  ( Term ; ℊ )
+open import Overture.Terms.Basic {𝑆 = Sig-Magma}       using  ( Term ; ℊ )
 open import Setoid.Algebras.Basic      using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Varieties.EquationalLogic using ( _⊧_≈_ )
 

@@ -44,7 +44,7 @@ open import Classical.Theories.Semigroup             using  ( assoc )
 open import Classical.Theories.CommutativeSemigroup  using  ( Eq-CommutativeSemigroup
                                                             ; Th-CommutativeSemigroup ; comm )
                                                      renaming ( assoc to assocᶜ )
-open import Overture.Terms {𝑆 = Sig-Magma}           using  (Term ; ℊ )
+open import Overture.Terms.Basic {𝑆 = Sig-Magma}     using  ( Term ; ℊ )
 open import Setoid.Algebras.Basic    using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Varieties.EquationalLogic using ( _⊧_≈_ )
 

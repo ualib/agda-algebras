@@ -74,10 +74,10 @@ open import Classical.Theories.AbelianGroup         using ( Th-AbelianGroup )
                                                              ; invˡ to invˡᵃ ; invʳ to invʳᵃ ; comm to commᵃ )
 open import Classical.Theories.Monoid               using ( Th-Monoid )
                                                     renaming ( assoc to assocᵐ ; idˡ to idˡᵐ ; idʳ to idʳᵐ )
-open import Overture.Terms                          using ( Term ; ℊ ; node )
+open import Overture.Terms.Basic                    using ( Term ; ℊ ; node )
 open import Overture.Signatures                     using ( ArityOf ; OperationSymbolsOf )
 open import Setoid.Algebras.Basic                   using ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_] )
-open import Setoid.Terms                            using ( module Environment )
+open import Setoid.Terms.Basic                      using ( module Environment )
 
 open import Setoid.Varieties.EquationalLogic using ( _⊧_≈_ )
 

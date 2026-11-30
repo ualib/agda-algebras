@@ -47,7 +47,7 @@ open import Classical.Signatures.Ring              using ( Sig-Ring ; +-Op ; 0-O
 open import Classical.Equations                    using ( Associative ; LeftIdentity ; RightIdentity
                                                          ; LeftInverse ; RightInverse ; Commutative
                                                          ; DistributesOverˡ ; DistributesOverʳ )
-open import Overture.Terms {𝑆 = Sig-Ring}          using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Ring}    using ( Term )
 ```
 -->
 

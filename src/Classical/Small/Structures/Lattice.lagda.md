@@ -22,7 +22,7 @@ module Classical.Small.Structures.Lattice where
 open import Agda.Primitive                         using () renaming ( Set to Type )
 open import Level                                  using ( 0ℓ ; suc )
 open import Relation.Binary.PropositionalEquality  using ( _≡_ )
-import Classical.Structures.Lattice as Polymorphic
+import Classical.Structures.Lattice.Basic as Polymorphic
 ```
 -->
 

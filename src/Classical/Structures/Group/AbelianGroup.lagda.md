@@ -42,7 +42,7 @@ open import Classical.Theories.Group               using ( assoc ; idˡ ; idʳ ;
 open import Classical.Theories.AbelianGroup        using ( Eq-AbelianGroup ; Th-AbelianGroup ; comm )
                                                    renaming ( assoc to assocᵃ ; idˡ to idˡᵃ ; idʳ to idʳᵃ
                                                             ; invˡ to invˡᵃ ; invʳ to invʳᵃ )
-open import Overture.Terms                         using ( Term ; ℊ )
+open import Overture.Terms.Basic                   using ( Term ; ℊ )
 open import Setoid.Algebras.Basic                  using ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Varieties.EquationalLogic using ( _⊧_≈_ )
 

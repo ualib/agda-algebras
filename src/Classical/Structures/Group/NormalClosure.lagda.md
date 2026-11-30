@@ -109,7 +109,8 @@ open import Setoid.Algebras.Basic                   using  ( 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite                  using  ( FiniteAlgebra )
 open import Setoid.Congruences.Basic                using  ( Con )
 open import Setoid.Congruences.Generation           using  ( Cg ; base ; Cg-least )
-open import Setoid.Congruences.Presented            using  ( fromPairs ; Cg-DecCon )
+open import Setoid.Congruences.Presented.Basic      using  ( fromPairs )
+open import Setoid.Congruences.Presented.Decidable  using  ( Cg-DecCon )
 ```
 -->
 

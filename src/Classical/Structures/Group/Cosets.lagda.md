@@ -46,7 +46,7 @@ import Algebra.Properties.Group as GroupProperties
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture                              using ( Equivalence )
+open import Overture.Relations                    using ( Equivalence )
 open import Classical.Bundles.Group               using ( ⟨_⟩ᵍᵖ )
 open import Classical.Structures.Group.Basic      using ( Group ; module Group-Op )
 open import Classical.Structures.Group.Subgroups  using ( IsSubgroup )

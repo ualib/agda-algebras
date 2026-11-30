@@ -41,7 +41,7 @@ open Func renaming ( to to _⟨$⟩_ )
 
 -- Imports from the Agda Universal Algebra Library --------------------------------
 open import Classical.Signatures.Lattice             using  ( ∧-Op ; ∨-Op ; Sig-Lattice )
-open import Classical.Structures.Lattice             using  ( Lattice ; module Lattice-Op )
+open import Classical.Structures.Lattice.Basic       using  ( Lattice ; module Lattice-Op )
 open import Classical.Theories.Lattice               using  ( ∧-assoc ; ∧-comm ; ∧-idem
                                                             ; ∨-assoc ; ∨-comm ; ∨-idem
                                                             ; absorbˡ ; absorbʳ )

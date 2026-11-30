@@ -43,17 +43,16 @@ import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Classical.Operations             using  ( pair )
 open import Classical.Signatures.Group       using  ( Sig-Group ; ∙-Op ; ⁻¹-Op )
-open import Classical.Structures.Group       using  ( Group ; module Group-Op )
+open import Classical.Structures.Group.Basic using  ( Group ; module Group-Op )
 open import Classical.Theories.Group         using  ( Th-Group )
-open import Overture.Terms                   using  ( Term ; ℊ ; node )
+open import Overture.Terms.Basic             using  ( Term ; ℊ ; node )
 open import Overture.Terms.Interpretation    using  ( Interpretation ; _✦_ )
 open import Setoid.Algebras.Basic            using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Terms.Basic               using  ( module Environment )
 open import Setoid.Varieties.Interpretation  using  ( reductᴵ ; ⊧-interp
                                                     ; graft-eval ; _⊨ₑ_ )
-open import Setoid.Varieties.Maltsev         using  ( Sig-Maltsev ; m-Op ; tri
-                                                    ; m ; mxxy≈y ; mxyy≈x
-                                                    ; Th-Maltsev ; HasMaltsevTerm )
+open import Setoid.Varieties.Maltsev.Basic   using  ( Sig-Maltsev ; m-Op ; tri ; m ; mxxy≈y
+                                                    ; mxyy≈x ; Th-Maltsev ; HasMaltsevTerm )
 open import Function using ( Func )
 open Func renaming ( to to _⟨$⟩_ )
 

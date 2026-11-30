@@ -75,12 +75,12 @@ open import Classical.Structures.Magma      using ( Magma ; module Magma-Op ; op
 open import Classical.Structures.Semigroup  using ( Semigroup ) renaming (_⊨_ to _⊨ˢᵍ_)
 open import Classical.Theories.Monoid       using ( Eq-Monoid ; Th-Monoid ; assoc ; idˡ ; idʳ )
 open import Classical.Theories.Semigroup    using ( Th-Semigroup ) renaming ( assoc to assocˢ )
-open import Overture.Terms                  using ( Term ; ℊ ; node )
+open import Overture.Terms.Basic            using ( Term ; ℊ ; node )
 open import Overture.Signatures             using ( ArityOf ; OperationSymbolsOf)
 open import Setoid.Algebras.Basic           using ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Algebras.Reduct          using ( reductBy )
 open import Setoid.Homomorphisms.Basic      using ( hom ; IsHom )
-open import Setoid.Terms                    using ( module Environment )
+open import Setoid.Terms.Basic              using ( module Environment )
 
 open import Setoid.Varieties.EquationalLogic using ( _⊧_≈_ )
 

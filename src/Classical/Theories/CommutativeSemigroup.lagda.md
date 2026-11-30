@@ -28,7 +28,7 @@ open import Relation.Binary.PropositionalEquality  using ( refl )
 
 open import Classical.Signatures.Magma             using ( Sig-Magma ; ∙-Op )
 open import Classical.Equations                    using ( Associative ; Commutative )
-open import Overture.Terms {𝑆 = Sig-Magma}         using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Magma}   using ( Term )
 ```
 -->
 

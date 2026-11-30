@@ -40,7 +40,7 @@ open import Relation.Binary.PropositionalEquality  using ( refl )
 open import Classical.Signatures.Lattice           using ( Sig-Lattice ; ∧-Op ; ∨-Op )
 open import Classical.Equations                    using ( Associative ; Commutative ; Idempotent
                                                          ; AbsorbsLeft ; AbsorbsRight )
-open import Overture.Terms {𝑆 = Sig-Lattice}       using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Lattice} using ( Term )
 ```
 -->
 
