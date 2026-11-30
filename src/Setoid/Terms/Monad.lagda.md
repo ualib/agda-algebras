@@ -150,8 +150,8 @@ open import Level                                  using ( Level ; suc )
 open import Relation.Binary.PropositionalEquality  using ( _≡_ ; refl ; cong-app )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                    using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Overture.Terms              using  ( Term ; ℊ ; node ; ov )
+open import Overture.Signatures         using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic        using  ( Term ; ℊ ; node ; ov )
 open import Setoid.Categories.Category  using  ( Category )
 open import Setoid.Terms.Basic          using  ( Sub ; _[_] ; _≐_ ; ≐-isRefl
                                                ; ≐-isSym ; ≐-isTrans )

@@ -122,12 +122,12 @@ The generic `Setoid/` core does *not* fix the signature as a module parameter.  
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-open import Overture using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Signatures using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 
 module Setoid.Algebras.Basic where
 ```
 
-A module that genuinely needs parameters still declares them in the header: a frozen `Legacy/` module keeps its `{𝑆 : Signature 𝓞 𝓥}`, and a `Classical/` module may fix a concrete signature.  This is the ADR-009 convention, detailed in the next subsection.  The only imports allowed *before* the module header are those required to state the header's own parameters (here, `Overture`'s `𝓞`, `𝓥`, `Signature`, and the generalized `𝑆`).  All other imports go after the header.
+A module that genuinely needs parameters still declares them in the header: a frozen `Legacy/` module keeps its `{𝑆 : Signature 𝓞 𝓥}`, and a `Classical/` module may fix a concrete signature.  This is the ADR-009 convention, detailed in the next subsection.  The only imports allowed *before* the module header are those required to state the header's own parameters (here, `Overture.Signatures`' `𝓞`, `𝓥`, `Signature`, and the generalized `𝑆`).  All other imports go after the header.
 
 ### Generalizing the signature `𝑆` (ADR-009)
 
@@ -137,7 +137,7 @@ The generic `Setoid/` core generalizes over its signature rather than fixing it 
 variable 𝑆 : Signature 𝓞 𝓥
 ```
 
-and re-exported through the `Overture` barrel.  A generic module imports it by name (`open import Overture using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )`) — never re-declaring it — and writes definitions whose type signatures mention `𝑆`; Agda generalizes it, together with its levels `𝓞` and `𝓥`, as an implicit argument.  For the definitions that dominate the API — those taking an algebra or other structure whose type already carries `𝑆` (`Con 𝑨`, `Sub 𝑮`, `hom 𝑨 𝑩`) — `𝑆` is inferred from that argument and never written.
+and re-exported through the `Overture` barrel.  A generic module imports it by name from the module that defines it (`open import Overture.Signatures using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )`), never re-declaring it, and writes definitions whose type signatures mention `𝑆`; Agda generalizes it, together with its levels `𝓞` and `𝓥`, as an implicit argument.  For the definitions that dominate the API, those taking an algebra or other structure whose type already carries `𝑆` (`Con 𝑨`, `Sub 𝑮`, `hom 𝑨 𝑩`), `𝑆` is inferred from that argument and never written.
 
 Where a definition is signature-dependent but has no signature-carrying argument, pin `𝑆` explicitly rather than parametrizing the module: anchor it at the use site (`Algebra {𝑆 = 𝑆} α ρ`, `Term {𝑆 = 𝑆} X`, `ov {𝑆 = 𝑆} ℓ`), or, when several definitions in a block share it — or a sort names `𝓞 ⊔ 𝓥` — bind it once on an enclosing anonymous module (`module _ {𝑆 : Signature 𝓞 𝓥} … where`).  Because the generalized `𝑆` is inserted ahead of the level variables in a definition's telescope, a value that was passed by *position* before de-parametrization may need to move to a *named* implicit (`_≅_ {α = α}{ρᵃ = ρᵃ}{𝑆 = 𝑆}`) to keep binding the argument it intends.
 
@@ -179,31 +179,32 @@ A module whose name has no final segment past the conceptual theme (e.g. `Base.H
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-open import Overture using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-
 module Setoid.Algebras where
 
-open import Setoid.Algebras.Basic          public
-open import Setoid.Algebras.Finite         public
-open import Setoid.Algebras.Products       public
-open import Setoid.Algebras.Reduct         public
+open import Setoid.Algebras.Basic                public
+open import Setoid.Algebras.Finite               public
+open import Setoid.Algebras.Finite.Irredundant   public
+open import Setoid.Algebras.Products             public
+open import Setoid.Algebras.Products.Finite      public
+open import Setoid.Algebras.Reduct               public
 ```
 
 Because the core is uniformly generalized over `𝑆` (see [ADR-009](./adr/009-signature-genericity-generalized-variables.md)), the barrel neither parametrizes its own header nor threads `{𝑆 = 𝑆}` into each re-export; `open import Sub public` is uniform across the chain.
 
-Downstream modules `open import Setoid.Algebras` to get the whole theme and `open import Setoid.Algebras.Basic` to get a specific submodule, but we strongly *prefer modules that import precisely what they need* — see [Imports](#imports) below. 
+A barrel organizes the library and documents a theme: a reader, an Emacs session, or a scratch file can `open import Setoid.Algebras` to get the whole theme at once.  A module of the library does not: it imports each name from the module that defines it (`open import Setoid.Algebras.Basic using ( Algebra )`), and imports no barrel, so that whoever imports it pays for what it uses and nothing more (see [Imports](#imports) below).  A barrel may import barrels, since that is organization.
 
-A barrel leaves out any module that is slow to check; the next section says which modules those are and how the rule is enforced.
+A barrel leaves out any module that is slow to check; the next section says which modules those are, and how both rules are enforced.
 
 ### Barrels and slow modules
 
-The build does not need barrels: `make check` type-checks the generated aggregators, `src/Everything.agda` and `src/EverythingLegacy.agda`, which import every module directly.  So whatever a barrel imports is paid for only by whoever imports the barrel (a reader loading the root module `agda-algebras.lagda.md` in Emacs, an agda-mcp load, a scratch file, a downstream library), and usually for an example that reader did not ask for.  The library therefore keeps slow modules out of barrels.  The policy is as follows:
+The build does not need barrels: `make check` type-checks the generated aggregators, `src/Everything.agda` and `src/EverythingLegacy.agda`, which import every module directly.  So whatever a barrel imports is paid for only by whoever imports the barrel (a reader loading the root module `agda-algebras.lagda.md` in Emacs, an agda-mcp load, a scratch file, a downstream library), and usually for an example that reader did not ask for.  The library therefore keeps slow modules out of barrels, and barrels out of the imports of its other modules.  The policy is as follows:
 
 +  **A barrel** is a module whose code defines nothing.  Once its comments, pragmas, import statements, and `open` statements are set aside, what remains is module headers: its own, perhaps parameterized, and perhaps a `module _ {α : Level} where` around an import that needs a parameter.  Whether its imports are `public` does not matter; a barrel that only opens its submodules, as the root does, costs its importers the same.
 +  **A heavy module** is one whose own check takes 3 seconds or more in `make PROFILE=modules profile` from an empty build (`make clean` first), under the Makefile's RTS options.  A module that imports a heavy module, directly or through others, is heavy too, and needs no marker of its own.
 +  **The marker**.  A heavy module says so in its front matter, with the entry `check-cost: heavy`, and states its measured cost in its prose.  The `A₅` modules, `Examples.Classical.Groups.AlternatingGroup5` and its tables, are the examples; a generated module, as the tables are, carries the marker and the sentence in its generator's template.
-+  **The rule**.  No barrel imports a heavy module.  A heavy module stays in the aggregators, so `make check` and CI check it exactly as before, and the barrel it would have belonged to keeps a prose link to it and says why it does not import it, as `Examples.Classical.Groups` does for `AlternatingGroup5`.
-+  **The gate**.  `make barrels` (CI's *Barrels and slow modules* job) reads the markers and never a clock, so it is deterministic.  It fails when a barrel reaches a marked module, naming the barrel, the import, and the chain between them; when a marked module is missing from the generated aggregators; and when it cannot read a module's front matter, header, or imports, since each of those could hide a barrel, a marker, or an import.  The barrels of the frozen `Legacy/` tree are reported, not gated.
++  **The rule for barrels**.  No barrel imports a heavy module.  A heavy module stays in the aggregators, so `make check` and CI check it exactly as before, and the barrel it would have belonged to keeps a prose link to it and says why it does not import it, as `Examples.Classical.Groups` does for `AlternatingGroup5`.
++  **The rule for every other module**.  A module that is not a barrel imports each name from the module that defines it, and imports no barrel, whether by `open import`, by `import`, or by `import … as`, and whether `public` or not.  What a module imports is paid for by every importer of the module, so an import of a barrel for a few names makes each of them check the barrel's whole family in an empty build: before the rule, the group record `Classical.Structures.Group.Basic` cost a fresh checkout 91 modules, and with precise imports it costs 28 ([M1-21][ROADMAP] has the measurements).  A barrel may import barrels, and the generated aggregators, which are not modules of the library, are exempt.  The barrels stay, for the library's organization and its documentation.  When a module reaches several modules of a family through one qualified name (`import Classical.Structures.Group as Polymorphic`), it keeps the name with a private module that re-exports what it uses of each, as `Examples.Classical.Groups.AlternatingGroup5` does.
++  **The gate**.  `make barrels` (CI's *Barrels and slow modules* job) reads the markers and never a clock, so it is deterministic.  It fails when a barrel reaches a marked module, naming the barrel, the import, and the chain between them; when a module that is not a barrel imports one, naming the module, the line, and the barrel; when a marked module is missing from the generated aggregators; and when it cannot read a module's front matter, header, or imports, since each of those could hide a barrel, a marker, or an import.  The frozen `Legacy/` tree is reported, not gated: its barrels, and its modules' imports of barrels, which the summary counts and `make barrels` with `--list` names.
 +  **The evidence**.  A profile is what justifies adding a marker or removing one, and `python3 scripts/python/barrels.py --audit LOG …` compares profile logs with the markers, listing the modules at or over the line without a marker and the marked ones under it.  The figures are CPU seconds, but they depend on the core that ran the check.  On a processor with performance and efficiency cores, one module's check took 4.3 to 4.9 s on a performance core and 9.3 to 10.3 s on an efficiency core, and in unpinned profiles another module measured 2.4, 5.4, and 2.0 s in three runs of the same build.  So pin the profile to a performance core (`taskset -c 2 make PROFILE=modules profile` on Linux; two such runs agreed within 3 percent), and otherwise judge a module near the line by its least time over several runs, which is what the audit takes when it is given several logs.
 
 The line is a judgment call, drawn on 2026-10-12 from a profile of the whole library under Agda 2.9.0.  Measured again on 2026-10-13, pinned to a performance core of a laptop with 6 performance and 8 efficiency cores (Intel i9-12900H), the two `A₅` modules were the only ones over it: 5.1 s for the tables and 3.3 s for `AlternatingGroup5`, against 1.7 s for the next slowest, `Examples.Demos.HSP`, and 47 s for the whole profile.  Together they are about 18 percent of that; if heavy modules ever grow past about a fifth of the build, revisit the alternative the policy set aside: a separate aggregator for them, checked by its own target and CI lane.
@@ -258,6 +259,21 @@ open import Data.Product
 open import Level
 ```
 
+### Import each name from the module that defines it
+
+A module that is not a barrel takes each name from the module that defines it, never from a barrel; e.g.,
+
+```agda
+-- Preferred.
+open import Setoid.Algebras.Basic     using ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Products  using ( ⨅ )
+
+-- Avoid: Setoid.Algebras is a barrel.
+open import Setoid.Algebras           using ( Algebra ; 𝔻[_] ; ⨅ )
+```
+
+The barrels stay, for the library's organization and its documentation, and a barrel may import barrels; the reason for the rule, and the gate that keeps it, are in [Barrels and slow modules](#barrels-and-slow-modules).  To find the module that defines a name, ask Agda: in the output of `agda --html --html-highlight=all --html-dir=DIR src/Everything.agda`, every name, those in `using` clauses included, links to its definition.  A name of the standard library that a module of the library re-exports (`proj₁` and `proj₂`, which `Overture.Basic` re-exports) comes from the standard library, as the library's own modules take it (`open import Data.Product using ( proj₁ ; proj₂ )`).
+
 ### Group imports by origin
 
 Imports are grouped into blocks with blank lines between.
@@ -277,9 +293,8 @@ open import Relation.Binary  using ( IsEquivalence ) renaming ( Rel to BinaryRel
 open import Relation.Unary   using ( _∈_ ; Pred )
 
 -- Imports from the agda-algebras library.
-open import Overture         using ( proj₁ ; proj₂ ; Op )
-open import Base.Relations   using ( _|:_ ; _|:pred_ ; Rel ; compatible-Rel )
-                             using ( REL ; compatible-REL )
+open import Overture.Operations        using ( Op )
+open import Setoid.Relations.Discrete  using ( fkerPred )
 ```
 
 ### Prefer `renaming` for clarity, not obfuscation
@@ -513,7 +528,7 @@ The core `Algebra` type is a **record**.  It has named projections (`Domain`, `I
 -- File: Classical/Structures/Semigroup.lagda.md
 module Classical.Structures.Semigroup where
 open import Classical.Signatures.Semigroup using ( 𝑆ₛ )
-open import Setoid.Algebras using ( Algebra )
+open import Setoid.Algebras.Basic using ( Algebra )
 -- ...
 Semigroup : (α ρ : Level) → Type _
 Semigroup α ρ = Σ[ 𝑨 ∈ Algebra {𝑆 = 𝑆ₛ} α ρ ] 𝑨 ⊨ Eₛ
@@ -707,6 +722,7 @@ Deprecate a public definition as follows:
 +  [ ] Every new public definition has a prose comment block.
 +  [ ] Every new module has a module-header comment block.
 +  [ ] A new module whose own check takes 3 s or more carries `check-cost: heavy`, states its cost, and is in no barrel (`make barrels` passes; see [Barrels and slow modules](#barrels-and-slow-modules)).
++  [ ] A module that is not a barrel imports each name from the module that defines it, and no barrel (`make barrels` passes; see [Import each name from the module that defines it](#import-each-name-from-the-module-that-defines-it)).
 +  [ ] No new synonyms for concepts already named elsewhere.
 +  [ ] New notation is added to the [Notation and symbol table](#notation-and-symbol-table) section of this document.
 +  [ ] Commit messages are coherent and explain the "why," not just the "what."

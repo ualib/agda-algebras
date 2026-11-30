@@ -47,7 +47,7 @@ open import Relation.Binary                        using ( Setoid )
 open import Relation.Binary.PropositionalEquality  using ( cong )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture                  using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures       using ( 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Algebras.Basic     using ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite    using ( FiniteAlgebra )
 open import Setoid.Algebras.Products  using ( ⨅ )

@@ -50,15 +50,17 @@ open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture                           using  ( 𝑆 )
-open import Overture.Terms                     using  ( ℊ )
-open import Setoid.Algebras                    using  ( Algebra ; ov ; Lift-Alg ; 𝔻[_] )
-open import Setoid.Functions                   using  ( eq ; IsSurjective )
-open import Setoid.Homomorphisms               using  ( epi ; IsEpi ; IsHom ; hom
-                                                      ; epi→hom ; ⊙-epi ; ToLift-epi )
-open import Setoid.Relations                   using  ( fkerPred )
-open import Setoid.Terms                       using  ( 𝑻 ; _≐_ ; module Environment
-                                                      ; free-lift ; free-lift-interp )
+open import Overture.Signatures                using  ( 𝑆 )
+open import Overture.Terms.Basic               using  ( ℊ )
+open import Setoid.Algebras.Basic              using  ( Algebra ; ov ; Lift-Alg ; 𝔻[_] )
+open import Setoid.Functions.Inverses          using  ( eq )
+open import Setoid.Functions.Surjective        using  ( IsSurjective )
+open import Setoid.Homomorphisms.Basic         using  ( epi ; IsEpi ; IsHom ; hom ; epi→hom )
+open import Setoid.Homomorphisms.Properties    using  ( ⊙-epi ; ToLift-epi )
+open import Setoid.Relations.Discrete          using  ( fkerPred )
+open import Setoid.Terms.Basic                 using  ( 𝑻 ; _≐_ ; module Environment )
+open import Setoid.Terms.Operations            using  ( free-lift-interp )
+open import Setoid.Terms.Properties            using  ( free-lift )
 open import Setoid.Varieties.Closure           using  ( V ; S )
 open import Setoid.Varieties.Preservation      using  ( classIds-⊆-VIds ; S-id1 )
 open import Setoid.Varieties.SoundAndComplete  using  ( Eq ; _⊫_ ; ⊫-proof ; _≈̇_

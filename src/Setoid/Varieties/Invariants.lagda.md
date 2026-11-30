@@ -25,9 +25,9 @@ open import Level           using ( Level )
 open import Relation.Unary  using ( Pred )
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture              using ( 𝑆 )
-open import Setoid.Algebras       using ( Algebra )
-open import Setoid.Homomorphisms  using ( _≅_ )
+open import Overture.Signatures   using ( 𝑆 )
+open import Setoid.Algebras.Basic using ( Algebra )
+open import Setoid.Homomorphisms.Isomorphisms using ( _≅_ )
 
 private variable α ρᵃ ℓ : Level
 ```

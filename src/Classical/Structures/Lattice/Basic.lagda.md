@@ -95,13 +95,13 @@ open import Classical.Theories.Semilattice    using  ( Th-Semilattice )
                                                         ; comm  to commˢˡ
                                                         ; idem  to idemˢˡ )
 open import Overture.Operations               using  ( Op )
-open import Overture.Terms                    using  ( Term ; ℊ ; node )
+open import Overture.Terms.Basic              using  ( Term ; ℊ ; node )
 open import Overture.Signatures               using  ( ArityOf ; OperationSymbolsOf )
 open import Setoid.Algebras.Basic             using  ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_]
                                                      ; mkAlgebra )
 open import Setoid.Algebras.Reduct            using  ( reductBy )
 open import Setoid.Signatures                 using  ( ⟨_⟩ )
-open import Setoid.Terms                      using  ( module Environment )
+open import Setoid.Terms.Basic                using  ( module Environment )
 open import Setoid.Varieties.EquationalLogic  using  ( _⊧_≈_ )
 
 private variable α ρ : Level

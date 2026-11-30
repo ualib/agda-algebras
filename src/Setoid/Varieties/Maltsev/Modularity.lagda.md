@@ -58,7 +58,7 @@ open import Relation.Binary.PropositionalEquality
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Overture.Basic                     using  ( _⇔_ )
 open import Overture.Signatures                using  ( Signature )
-open import Overture.Terms                     using  ( Term ; ℊ ; node )
+open import Overture.Terms.Basic               using  ( Term ; ℊ ; node )
 open import Overture.Terms.Interpretation      using  ( Interpretation ; graft ; _✦_ )
 open import Setoid.Algebras.Basic              using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Congruences.Basic           using  ( Con ; reflexive ; is-equivalence )

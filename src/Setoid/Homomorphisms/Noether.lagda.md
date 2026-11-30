@@ -47,16 +47,18 @@ level envisioned by Birkhoff.
 module Setoid.Homomorphisms.Noether where
 
 -- Imports from Agda and the Agda Standard Library ---------------------------
-open import Data.Product     renaming ( _×_ to _∧_)    using (Σ-syntax ; _,_ )
+open import Data.Product     using ( Σ-syntax ; _,_ ; proj₁ ; proj₂ ) renaming ( _×_ to _∧_ )
 open import Function         renaming ( Func to _⟶_ )  using ( id )
 open import Level                                      using ( Level )
 open import Relation.Binary                            using ( Setoid )
 open import Relation.Binary.PropositionalEquality      using ( refl )
 
 -- Imports from agda-algebras ------------------------------------------------
-open import Overture                      using ( proj₁ ; proj₂ ; 𝓞 ; 𝓥 ; Signature)
-open import Setoid.Algebras               using ( Algebra ; 𝔻[_] )
-open import Setoid.Functions              using ( IsInjective ; IsSurjective ; Image_∋_ )
+open import Overture.Signatures           using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic         using ( Algebra ; 𝔻[_] )
+open import Setoid.Functions.Injective    using ( IsInjective )
+open import Setoid.Functions.Inverses     using ( Image_∋_ )
+open import Setoid.Functions.Surjective   using ( IsSurjective )
 open import Setoid.Homomorphisms.Basic          using ( hom ; IsHom )
 open import Setoid.Homomorphisms.Isomorphisms  using ( _≅_ ; Bijective→≅ )
 open import Setoid.Homomorphisms.Kernels        using ( kerquo ; πker )

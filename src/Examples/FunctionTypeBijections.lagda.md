@@ -32,7 +32,7 @@ open import Relation.Binary.PropositionalEquality
                             using ( _≡_ ; refl )
 
 -- Imports from agda-algebras ----------------------------------------------------
-open import Overture using ( _≈_ )
+open import Overture.Basic using ( _≈_ )
 
 private variable a b : Level
 ```

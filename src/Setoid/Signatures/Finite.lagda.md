@@ -87,8 +87,8 @@ open import Level             using ( _⊔_ )
 open import Relation.Binary.PropositionalEquality using ( _≡_ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                      using  ( 𝓞 ; 𝓥 ; Signature
-                                                 ; OperationSymbolsOf ; ArityOf )
+open import Overture.Signatures           using  ( 𝓞 ; 𝓥 ; Signature ; OperationSymbolsOf
+                                                 ; ArityOf )
 open import Setoid.Congruences.ChainJoin  using  ( Finitary )
 ```
 -->

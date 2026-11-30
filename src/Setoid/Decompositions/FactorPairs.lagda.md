@@ -72,8 +72,9 @@ open import Relation.Nullary             using ( Dec )
 open import Relation.Nullary.Decidable   using ( map′ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras                     using ( Algebra ; 𝕌[_] ; 𝔻[_] ; _×ᴬ_ )
+open import Overture.Signatures                 using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic               using ( Algebra ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Products            using ( _×ᴬ_ )
 open import Setoid.Congruences.Basic            using ( Con ; _╱_ ; is-equivalence
                                                       ; reflexive )
 open import Setoid.Congruences.Generation       using ( _∨_ )
@@ -81,8 +82,9 @@ open import Setoid.Congruences.Lattice          using ( _∧_ ; _≑_ )
 open import Setoid.Congruences.Monolith         using ( BelowDiagonal ; Trivial )
 open import Setoid.Congruences.Permutability    using ( _∘_ ; Permutes ; ∘⊆∨
                                                       ; permutes→∨⊆∘ )
-open import Setoid.Functions                    using ( IsInjective ; IsSurjective
-                                                      ; Image_∋_ )
+open import Setoid.Functions.Injective          using ( IsInjective )
+open import Setoid.Functions.Inverses           using ( Image_∋_ )
+open import Setoid.Functions.Surjective         using ( IsSurjective )
 open import Setoid.Homomorphisms.Basic          using ( hom ; 𝒾𝒹 )
 open import Setoid.Homomorphisms.Isomorphisms   using ( _≅_ ; Bijective→≅ ; ≅toInjective )
 open import Setoid.Homomorphisms.Kernels        using ( kercon ; πhom )

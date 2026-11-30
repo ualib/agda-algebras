@@ -56,9 +56,11 @@ open import Relation.Binary          using ( Setoid )
 open import Relation.Binary.PropositionalEquality using ( refl )
 
 -- Imports from the Agda Universal Algebra Library ---------------------------
-open import Overture                 using ( OperationSymbolsOf ; 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Functions         using ( IsInjective ; IsSurjective ; 𝑖𝑑 )
-open import Setoid.Algebras          using ( Algebra ; _^_ ; 𝔻[_])
+open import Overture.Signatures      using ( OperationSymbolsOf ; 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Functions.Basic   using ( 𝑖𝑑 )
+open import Setoid.Functions.Injective using ( IsInjective )
+open import Setoid.Functions.Surjective using ( IsSurjective )
+open import Setoid.Algebras.Basic    using ( Algebra ; _^_ ; 𝔻[_] )
 
 private variable
   α β ρᵃ ρᵇ : Level

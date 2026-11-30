@@ -38,10 +38,11 @@ open import Relation.Binary.PropositionalEquality  using (refl)
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ------------------------------------------------
-open import Overture                    using  ( kernelRel ; 𝓞 ; 𝓥 ; Signature)
-open import Setoid.Functions            using  ( IsSurjective ; SurjInv
-                                               ; SurjInvIsInverseʳ ; epic-factor )
-open import Setoid.Algebras             using  ( Algebra ; 𝕌[_] ; _^_ ; 𝔻[_] )
+open import Overture.Relations          using  ( kernelRel )
+open import Overture.Signatures         using  ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Functions.Surjective using  ( IsSurjective ; SurjInv ; SurjInvIsInverseʳ
+                                               ; epic-factor )
+open import Setoid.Algebras.Basic       using  ( Algebra ; 𝕌[_] ; _^_ ; 𝔻[_] )
 open import Setoid.Homomorphisms.Basic  using  ( hom ; IsHom ; compatible-map
                                                ; epi ; IsEpi)
 

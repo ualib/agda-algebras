@@ -28,10 +28,10 @@ open import Relation.Binary  using ( Setoid )
 open import Relation.Unary   using ( Pred ; _∈_ )
 
 -- Imports from the Agda Universal Algebra Library -------------------------------
-open import Overture         using ( 𝑆 )
-open import Overture.Terms   using ( Term )
-open import Setoid.Algebras  using ( Algebra ; ov )
-open import Setoid.Terms     using ( module Environment )
+open import Overture.Signatures using ( 𝑆 )
+open import Overture.Terms.Basic using ( Term )
+open import Setoid.Algebras.Basic using ( Algebra ; ov )
+open import Setoid.Terms.Basic using ( module Environment )
 
 private variable χ α ρᵃ ℓ ι : Level
 ```

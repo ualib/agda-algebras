@@ -49,8 +49,7 @@ open import Relation.Binary  using ( Setoid ; IsEquivalence )
                              renaming ( Rel to BinaryRel ; _⇒_ to _⊆_)
 
 -- Imports from the Agda Universal Algebras Library ------------------------------
-open import Overture                  using  (𝓞 ; 𝓥 ; OperationSymbolsOf
-                                             ; ArityOf ; Signature )
+open import Overture.Signatures       using  ( 𝓞 ; 𝓥 ; OperationSymbolsOf ; ArityOf ; Signature )
 open import Setoid.Algebras.Basic     using  ( Algebra ; 𝕌[_] ; 𝔻[_] ; _^_ )
 open import Setoid.Congruences.Basic  using  ( Con ; mkcon ; is-equivalence
                                              ; is-compatible ; reflexive )

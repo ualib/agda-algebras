@@ -2,7 +2,8 @@
 """
 File: scripts/python/barrels.py
 
-Description: Keep slow-to-check modules out of barrels (issue #603).
+Description: Keep slow-to-check modules out of barrels (issue #603), and
+  barrels out of the imports of every module that is not one (issue #643).
 
   A *barrel* lets a reader import a family of modules at once, and defines
   nothing itself: once its comments and pragmas are set aside, its code is
@@ -21,11 +22,25 @@ Description: Keep slow-to-check modules out of barrels (issue #603).
   no barrel imports it.  A module that imports a heavy module, directly or
   through others, is heavy too, without a marker of its own.
 
+  The second rule (STYLE_GUIDE § "Barrels and slow modules", issue #643) is
+  that a module that is not a barrel imports each name from the module that
+  defines it, and imports no barrel.  Whatever a module imports is paid for by
+  every importer of the module, so an import of a barrel for a few names makes
+  each of them check the barrel's whole family in an empty build: before the
+  rule, ``Classical.Structures.Group.Basic`` cost a fresh checkout 91 modules,
+  and 28 after it (measured 2026-11-30).  A barrel may import barrels, since
+  that is organization, and the generated aggregators are not modules of the
+  tree, so neither is held to it.  The barrels stay, for the library's
+  organization and its documentation.
+
   This checker reads the markers and never times anything, so CI stays
   deterministic.  It fails in the following cases:
 
   +  a barrel reaches a marked module through its imports (the report names
      the barrel, the import, and the chain from the barrel to the module);
+  +  a module that is not a barrel imports one, with ``open import``,
+     ``import``, or ``import … as``, publicly or not (the report names the
+     module, the line, and the barrel);
   +  a marked module is missing from the generated aggregators, so the build
      no longer checks it;
   +  a ``check-cost`` entry the checker would not honor (a value other than
@@ -52,7 +67,9 @@ Description: Keep slow-to-check modules out of barrels (issue #603).
   them): the tree is frozen, so the fix a failure there would ask for is an
   edit to frozen code, and every Legacy barrel is reached from ``Legacy.Base``,
   which the root imports, so a heavy module behind one of them already fails
-  the gate at the root.
+  the gate at the root.  For the same reason a Legacy module's imports of a
+  barrel are counted, not gated, and ``--list`` names them; an import of a
+  Legacy barrel by a module outside the tree is gated like any other.
 
   The graph was validated against Agda's own: its transitive reduction is
   exactly the in-tree edges of ``agda --dependency-graph`` over both
@@ -184,6 +201,7 @@ class Kind(Enum):
     """What a problem is about; every kind fails the gate."""
 
     BARREL = "barrel"              # a barrel reaches a heavy module
+    IMPORT = "import"              # a module that is not a barrel imports one
     BUILD = "build"                # a marked module is not in an aggregator
     MARKER = "marker"              # a check-cost entry the checker would not honor
     UNCLASSIFIED = "unclassified"  # a module the checker cannot read correctly
@@ -223,6 +241,7 @@ class Report:
     reported: tuple[Module, ...]           # Legacy's barrels, when not gated
     problems: tuple[Problem, ...]
     notes: tuple[Problem, ...]             # what a reported barrel would fail
+    legacy_imports: tuple[Problem, ...]    # Legacy's imports of a barrel, when not gated
     through: Mapping[str, tuple[str, ...]]  # heavy through imports: module -> chain
 
 
@@ -477,6 +496,19 @@ def barrel_problems(module: Module, tree: Tree,
         if chain is not None)
 
 
+def import_problems(module: Module, tree: Tree) -> tuple[Problem, ...]:
+    """One problem per import of a barrel by ``module``, which is not one.  The
+    edge is the import's, so ``import B as X`` and an import nested in a
+    ``module`` block count, ``public`` or not."""
+    return tuple(
+        Problem(module.path, edge.line, Kind.IMPORT,
+                f"`{module.name}` imports the barrel `{edge.target}`; import each "
+                "name from the module that defines it")
+        for edge in module.imports
+        if (target := tree.modules.get(edge.target)) is not None
+        and target.shape is Shape.BARREL)
+
+
 def build_problems(tree: Tree, built: frozenset[str],
                    aggregators: Sequence[Path]) -> tuple[Problem, ...]:
     """Marked modules the aggregators do not import: the build would no longer
@@ -509,12 +541,17 @@ def check(tree: Tree, built: frozenset[str], aggregators: Sequence[Path],
     barrels = tuple(m for m in tree.modules.values() if m.shape is Shape.BARREL)
     gated = tuple(m for m in barrels if gate_legacy or not m.legacy)
     reported = tuple(m for m in barrels if m.legacy and not gate_legacy)
+    importers = tuple(m for m in tree.modules.values() if m.shape is not Shape.BARREL)
     return Report(
         tree=tree, gated=gated, reported=reported,
         problems=(tuple(p for m in gated for p in barrel_problems(m, tree, marked))
+                  + tuple(p for m in importers if gate_legacy or not m.legacy
+                          for p in import_problems(m, tree))
                   + build_problems(tree, built, aggregators)
                   + tree.problems),
         notes=tuple(p for m in reported for p in barrel_problems(m, tree, marked)),
+        legacy_imports=tuple(p for m in importers if m.legacy and not gate_legacy
+                             for p in import_problems(m, tree)),
         through=heavy_through(tree))
 
 
@@ -617,13 +654,17 @@ def summary(report: Report) -> str:
     by_kind = {kind: sum(1 for p in report.problems if p.kind is kind) for kind in Kind}
     reported = (f", {len(report.reported)} in {LEGACY}/ reported only"
                 if report.reported else "")
+    legacy_imports = (f"{_plural(len(report.legacy_imports), 'import')} of a barrel "
+                      f"in {LEGACY}/ reported only; " if report.legacy_imports else "")
     return (
         f"Scanned {len(tree.modules)} modules under {tree.root} ({legacy} in {LEGACY}/): "
         f"{_plural(len(report.gated) + len(report.reported), 'barrel')} "
         f"({len(report.gated)} gated{reported}), {header_only} header-only; "
         f"{marked} marked heavy, {len(report.through)} heavy through imports; "
+        f"{legacy_imports}"
         f"{_plural(len(report.problems), 'problem')} "
-        f"({by_kind[Kind.BARREL]} barrel, {by_kind[Kind.BUILD]} build, "
+        f"({by_kind[Kind.BARREL]} barrel, {by_kind[Kind.IMPORT]} import, "
+        f"{by_kind[Kind.BUILD]} build, "
         f"{by_kind[Kind.MARKER]} marker, "
         f"{by_kind[Kind.UNCLASSIFIED]} cannot classify).")
 
@@ -645,7 +686,11 @@ def census(report: Report) -> list[str]:
            + [barrel_row(m) for m in reported] if reported else [])
         + [f"Marked heavy ({len(marked)}):"] + [f"  {n}" for n in marked]
         + [f"Heavy through imports ({len(report.through)}):"]
-        + [f"  {n}  ({' → '.join(c)})" for n, c in report.through.items()])
+        + [f"  {n}  ({' → '.join(c)})" for n, c in report.through.items()]
+        + ([f"Imports of a barrel in {LEGACY}/, reported only "
+            f"({len(report.legacy_imports)}):"]
+           + [f"  {p.path}:{p.line}: {p.message}" for p in report.legacy_imports]
+           if report.legacy_imports else []))
 
 
 def report_json(report: Report) -> str:
@@ -662,6 +707,7 @@ def report_json(report: Report) -> str:
         "heavy_through_imports": {n: list(c) for n, c in report.through.items()},
         "problems": [p.to_dict() for p in report.problems],
         "notes": [p.to_dict() for p in report.notes],
+        "legacy_imports": [p.to_dict() for p in report.legacy_imports],
     }, ensure_ascii=False, indent=2)
 
 
@@ -696,8 +742,9 @@ def render_audit(result: Audit, logs: Sequence[Path], tree: Tree,
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fail when a barrel module reaches a module marked "
-                    "`check-cost: heavy`, or when a marked module leaves the "
-                    "build (issue #603).")
+                    "`check-cost: heavy`, when a marked module leaves the "
+                    "build (issue #603), or when a module that is not a barrel "
+                    "imports one (issue #643).")
     parser.add_argument("root", nargs="?", default="src",
                         help="the include root (default: src).  The whole tree "
                              "is read, Legacy included, since a barrel's cost is "
@@ -706,11 +753,13 @@ def build_parser() -> argparse.ArgumentParser:
                         help="a generated aggregator; repeatable (default: "
                              "Everything.agda and EverythingLegacy.agda in the root)")
     parser.add_argument("--include-legacy", action="store_true",
-                        help="also gate the barrels of the frozen Legacy tree "
-                             "(reported, not gated, by default)")
+                        help="also gate the barrels of the frozen Legacy tree, "
+                             "and its modules' imports of barrels (reported, not "
+                             "gated, by default)")
     parser.add_argument("--list", action="store_true",
-                        help="list the barrels, the marked modules, and the "
-                             "modules heavy through their imports")
+                        help="list the barrels, the marked modules, the modules "
+                             "heavy through their imports, and the Legacy "
+                             "imports of a barrel")
     parser.add_argument("--json", action="store_true",
                         help="emit the census and the problems as JSON")
     parser.add_argument("--exit-zero", action="store_true",

@@ -84,7 +84,7 @@ open import Relation.Binary.PropositionalEquality using ( _≡_ ; refl )
 open import Overture.Signatures            using  ( 𝓞 ; 𝓥 ; Signature
                                                   ; OperationSymbolsOf )
 open import Overture.Signatures.Morphisms  using  ( SigMorphism )
-open import Overture.Terms                 using  ( Term ; ℊ ; node )
+open import Overture.Terms.Basic           using  ( Term ; ℊ ; node )
 open import Overture.Terms.Interpretation  using  ( Interpretation ; graft ; _✦_
                                                   ; idᴵ ; _∘ᴵ_ ; ⟨_⟩ᴵ )
 open import Setoid.Algebras.Basic          using  ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_] )

@@ -60,7 +60,7 @@ open import Classical.Theories.CommutativeRing   using  ( Eq-CommutativeRing
                                                            ; ·-idʳ to ·-idʳᶜ
                                                            ; distribˡ to distribˡᶜ
                                                            ; distribʳ to distribʳᶜ )
-open import Overture.Terms {𝑆 = Sig-Ring}        using  ( Term ; ℊ )
+open import Overture.Terms.Basic {𝑆 = Sig-Ring}  using  ( Term ; ℊ )
 open import Setoid.Algebras.Basic                using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Varieties.EquationalLogic     using  ( _⊧_≈_ )
 

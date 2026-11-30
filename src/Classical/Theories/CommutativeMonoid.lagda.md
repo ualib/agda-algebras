@@ -26,7 +26,7 @@ open import Relation.Binary.PropositionalEquality  using ( refl )
 
 open import Classical.Signatures.Monoid            using ( Sig-Monoid ; ∙-Op ; ε-Op )
 open import Classical.Equations                    using ( Associative ; LeftIdentity ; RightIdentity ; Commutative )
-open import Overture.Terms {𝑆 = Sig-Monoid}        using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Monoid}  using ( Term )
 ```
 -->
 

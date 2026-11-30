@@ -45,7 +45,7 @@ open Func using (cong) renaming ( to to _⟨$⟩_ )
 open Setoid using ( Carrier )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                       using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures            using ( 𝓞 ; 𝓥 ; Signature )
 open import Overture.Signatures.Morphisms  using ( SigMorphism ; ι ; κ ; id-morphism ; _∘ₛ_ )
 open import Setoid.Signatures              using ( ⟨_⟩ )
 

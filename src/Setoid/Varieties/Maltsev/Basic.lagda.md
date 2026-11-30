@@ -60,7 +60,7 @@ open import Setoid.Algebras.Basic            using ( Algebra ; 𝔻[_] ; 𝕌[_]
 open import Setoid.Congruences.Basic         using ( Con ; is-compatible )
 open import Setoid.Terms.Basic               using ( _[_] ; module Environment )
 open import Setoid.Varieties.Interpretation  using ( module Interpret )
-import Overture.Terms as Terms
+import Overture.Terms.Basic as Terms
 
 open import Function using ( Func )
 open Func using () renaming ( to to _⟨$⟩_ )

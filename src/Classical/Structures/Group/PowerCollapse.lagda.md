@@ -130,7 +130,7 @@ open import Classical.Structures.Group.Subgroups   using  ( IsSubgroup
                                                           ; mkIsSubgroup )
 open import Classical.Structures.Lattice.Partitions
                                                    using  ( SameBlock )
-open import Overture                               using  ( ∃-syntax )
+open import Overture.Basic                         using  ( ∃-syntax )
 open import Setoid.Algebras.Basic                  using  ( 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite                 using  ( FiniteAlgebra )
 open import Setoid.Algebras.Products.Finite        using  ( power-FiniteAlgebra )

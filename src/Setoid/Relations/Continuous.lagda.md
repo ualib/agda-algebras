@@ -34,7 +34,7 @@ open Setoid         using ( Carrier ; _≈_ ) renaming ( isEquivalence to isEqv 
 open IsEquivalence  using () renaming ( refl to reflᴱ ; sym to symᴱ ; trans to transᴱ )
 
 -- Imports from agda-algebras.
-open import Overture          using ( Op ; arity[_] )
+open import Overture.Operations using ( Op ; arity[_] )
 
 private variable α ρᵃ ρ ι : Level
 ```

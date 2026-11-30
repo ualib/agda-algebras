@@ -19,7 +19,7 @@ theorem about all of them.
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-open import Overture using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures using ( 𝓞 ; 𝓥 ; Signature )
 
 module Examples.Demos.ContraX {𝑆 : Signature 𝓞 𝓥} where
 open import  Data.Unit.Polymorphic                  using ( ⊤ ; tt )
@@ -27,13 +27,13 @@ open import  Data.Empty.Polymorphic                 using ( ⊥ )
 open import  Level                                  using ( 0ℓ )
 open import  Relation.Binary                        using ( Setoid )
 open import  Relation.Binary.PropositionalEquality  using ( setoid )
-open import  Data.Product                           using ( Σ-syntax )
+open import Data.Product                            using ( Σ-syntax ; proj₁ ; proj₂ )
 open import  Function    renaming (Func to _⟶_ )    using ()
 
 
-open import Overture                 using ( proj₁ ; proj₂ )
-open import Setoid.Algebras  using ( Algebra ; 𝔻[_] )
-open import Setoid.Functions         using (IsSurjective ; Image_∋_)
+open import Setoid.Algebras.Basic using ( Algebra ; 𝔻[_] )
+open import Setoid.Functions.Inverses using ( Image_∋_ )
+open import Setoid.Functions.Surjective using ( IsSurjective )
 
 open Algebra
 ```

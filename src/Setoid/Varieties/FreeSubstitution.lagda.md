@@ -82,8 +82,8 @@ open import Relation.Binary  using () renaming ( _⇒_ to _⊆_ )
 import Relation.Binary.PropositionalEquality as ≡
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                           using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Overture.Terms                     using  ( Term ; ℊ )
+open import Overture.Signatures                using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic               using  ( Term ; ℊ )
 open import Setoid.Algebras.Basic              using  ( 𝔻[_] )
 open import Setoid.Congruences.Generation      using  ( Gen ; Cg ; base ; symmetric
                                                       ; _∨_ ; _∪ᵣ_ ; module principal )

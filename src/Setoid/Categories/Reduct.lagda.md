@@ -41,7 +41,7 @@ open import Level                          using ( Level )
 open import Relation.Binary                using ( Setoid )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                       using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures            using ( 𝓞 ; 𝓥 ; Signature )
 open import Overture.Signatures.Morphisms  using ( SigMorphism ; ι ; κ )
 open import Setoid.Algebras.Basic          using ( 𝔻[_] )
 open import Setoid.Algebras.Reduct         using ( reduct )

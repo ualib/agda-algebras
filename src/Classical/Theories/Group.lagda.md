@@ -37,7 +37,7 @@ open import Relation.Binary.PropositionalEquality  using ( refl )
 open import Classical.Signatures.Group             using ( Sig-Group ; ∙-Op ; ε-Op ; ⁻¹-Op )
 open import Classical.Equations                    using ( Associative ; LeftIdentity ; RightIdentity
                                                          ; LeftInverse ; RightInverse )
-open import Overture.Terms {𝑆 = Sig-Group}         using ( Term )
+open import Overture.Terms.Basic {𝑆 = Sig-Group}   using ( Term )
 ```
 -->
 

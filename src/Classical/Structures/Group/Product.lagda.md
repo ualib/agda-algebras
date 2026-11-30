@@ -73,11 +73,11 @@ open import Classical.Structures.Interpret        using  ( interp-cong )
 open import Classical.Theories.Group              using  ( Th-Group )
 open import Overture.Signatures                   using  ( OperationSymbolsOf ; ArityOf )
 open import Overture.Operations                   using  ( Op )
-open import Overture.Terms                        using  ( Term ; ℊ ; node )
+open import Overture.Terms.Basic                  using  ( Term ; ℊ ; node )
 open import Setoid.Algebras.Basic                 using  ( Algebra ; 𝕌[_] ; 𝔻[_] ; _^_
                                                          ; mkAlgebra )
 open import Setoid.Subalgebras.Subuniverses       using  ( Subuniverses )
-open import Setoid.Terms                          using  ( module Environment )
+open import Setoid.Terms.Basic                    using  ( module Environment )
 
 open Func renaming ( to to _⟨$⟩_ )
 

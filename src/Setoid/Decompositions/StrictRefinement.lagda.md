@@ -104,11 +104,12 @@ open import Relation.Binary.PropositionalEquality   using ( _≡_ ; _≢_ ; refl
 open import Relation.Nullary                        using ( yes ; no )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                              using ( 𝓞 ; 𝓥 ; Signature )
-open import Setoid.Algebras                       using ( Algebra ; ov ; 𝕌[_] ; 𝔻[_] ; ⨅ )
+open import Overture.Signatures                   using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic                 using ( Algebra ; ov ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Products              using ( ⨅ )
 open import Setoid.Algebras.Finite                using ( FiniteAlgebra )
 open import Setoid.Congruences.Basic              using ( Con ; _╱_ )
-open import Setoid.Congruences.Finite             using ( FiniteCongruencesᵈ
+open import Setoid.Congruences.Finite.Decidable   using ( FiniteCongruencesᵈ
                                                         ; FiniteAlgebra→FiniteCongruencesᵈ )
 open import Setoid.Congruences.Lattice            using ( _≑_ )
 open import Setoid.Congruences.Monolith           using ( Trivial )

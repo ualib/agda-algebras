@@ -64,22 +64,25 @@ open import Classical.Signatures.Group              using  ( Sig-Group ; ∙-Op 
 open import Classical.Small.Structures.Group        using  ( Group ; eqsToGroup )
 open import Examples.Classical.Groups.CyclicGroup3  using  ( z3-group )
                                                     renaming ( _·_ to _+₃_ ; z3-inv to z3-neg )
-open import Setoid.Algebras                         using  ( Algebra ; 𝔻[_] ; _×ᴬ_ )
+open import Setoid.Algebras.Basic                   using  ( Algebra ; 𝔻[_] )
+open import Setoid.Algebras.Products                using  ( _×ᴬ_ )
 open import Setoid.Algebras.Finite                  using  ( FiniteAlgebra )
 open import Setoid.Congruences.Basic                using  ( Con ; _╱_ )
-open import Setoid.Congruences.Finite               using  ( DecCon )
+open import Setoid.Congruences.Finite.Basic         using  ( DecCon )
 open import Setoid.Congruences.Monolith             using  ( Trivial )
-open import Setoid.Decompositions                   using  ( IsFactorPair ; isFactorPair?
-                                                           ; factorPair→≅ ; nontrivial?
-                                                           ; IsDirectlyIndecomposable
-                                                           ; factor-trivial ; small→indecomposable
-                                                           ; IsIndecomposable
+open import Setoid.Decompositions.FactorPairs       using  ( IsFactorPair ; factorPair→≅ )
+open import Setoid.Decompositions.Finite            using  ( isFactorPair? ; nontrivial?
+                                                           ; small→indecomposable )
+open import Setoid.Decompositions.Indecomposable    using  ( IsDirectlyIndecomposable
+                                                           ; factor-trivial ; IsIndecomposable
                                                            ; directly→indecomposable
                                                            ; ≅-indecomposable )
-open import Setoid.Functions                        using  ( IsSurjective ; Image_∋_ )
-open import Setoid.Homomorphisms                    using  ( hom ; mkhom ; compatible-map
-                                                           ; kercon ; FirstIsoTheorem ; _≅_
-                                                           ; ≅-sym ; ≅-trans ; ×ᴬ-≅ )
+open import Setoid.Functions.Inverses               using  ( Image_∋_ )
+open import Setoid.Functions.Surjective             using  ( IsSurjective )
+open import Setoid.Homomorphisms.Basic              using  ( hom ; mkhom ; compatible-map )
+open import Setoid.Homomorphisms.Isomorphisms       using  ( _≅_ ; ≅-sym ; ≅-trans ; ×ᴬ-≅ )
+open import Setoid.Homomorphisms.Kernels            using  ( kercon )
+open import Setoid.Homomorphisms.Noether            using  ( FirstIsoTheorem )
 
 open Func using () renaming ( to to _⟨$⟩_ )
 ```

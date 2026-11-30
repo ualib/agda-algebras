@@ -84,16 +84,16 @@ open import Data.List.Membership.Propositional.Properties
   using ( ∈-filter⁺ ; ∈-filter⁻ ; ∈-cartesianProduct⁺ ; ∈-allFin )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                       using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 ; ∃-syntax
-                                                  ; filter-length-mono
-                                                  ; filter-length-strict )
+open import Overture.Basic                 using  ( ∃-syntax )
+open import Overture.Counting              using  ( filter-length-mono ; filter-length-strict )
+open import Overture.Signatures            using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 open import Setoid.Algebras.Basic          using  ( Algebra ; 𝕌[_] ; 𝔻[_] )
 open import Setoid.Algebras.Finite         using  ( FiniteAlgebra ; 𝟏
                                                   ; 𝟏-FiniteAlgebra )
 open import Setoid.Congruences.Basic       using  ( Con ; mkcon ; is-equivalence ; _╱_
                                                   ; reflexive ; is-compatible ; 𝟘[_] )
-open import Setoid.Congruences.Finite      using  ( ConRel ; 𝟏-FiniteCongruences
-                                                  ; FiniteCongruences ; DecCon )
+open import Setoid.Congruences.Finite.Basic using  ( ConRel ; 𝟏-FiniteCongruences
+                                                   ; FiniteCongruences ; DecCon )
 open import Setoid.Congruences.Generation  using  ( Cg ; Cg-least ; base )
 open import Setoid.Congruences.Lattice     using  ( _⊆_ ; ⊆-trans ; _≑_ )
 open import Setoid.Congruences.Monolith    using  ( IsSubdirectlyIrreducible ; Nonzero

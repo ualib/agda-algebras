@@ -62,15 +62,17 @@ module Setoid.Subalgebras.Basic where
 open import Agda.Primitive using () renaming ( Set to Type )
 
 -- imports from the Agda Standard Library ---------------------------------------------------
-open import Data.Product          using ( _,_ ; Σ-syntax ) renaming ( _×_ to _∧_ )
+open import Data.Product          using ( _,_ ; Σ-syntax ; proj₁ ; proj₂ ) renaming ( _×_ to _∧_ )
 open import Level                 using ( Level ; _⊔_ )
 open import Relation.Unary        using ( Pred ; _∈_ )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------------------
-open import Overture              using ( proj₁ ; proj₂ ; Signature ; 𝓞 ; 𝓥 )
-open import Setoid.Algebras       using ( Algebra ; ov )
-open import Setoid.Functions      using ( IsInjective )
-open import Setoid.Homomorphisms  using ( hom ; mon ; mon→intohom ; kerquo ; FirstHomTheorem )
+open import Overture.Signatures   using ( Signature ; 𝓞 ; 𝓥 )
+open import Setoid.Algebras.Basic using ( Algebra ; ov )
+open import Setoid.Functions.Injective using ( IsInjective )
+open import Setoid.Homomorphisms.Basic using ( hom ; mon ; mon→intohom )
+open import Setoid.Homomorphisms.Kernels using ( kerquo )
+open import Setoid.Homomorphisms.Noether using ( FirstHomTheorem )
 
 private variable α ρᵃ β ρᵇ ℓ : Level
 ```

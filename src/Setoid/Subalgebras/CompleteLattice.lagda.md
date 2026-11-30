@@ -50,7 +50,7 @@ open import Relation.Binary.Lattice      using  ( Supremum ; Infimum ; IsLattice
 open import Relation.Unary               using  ( Pred ; _∈_ ; _⊆_ ; _∩_ ; _∪_ ; ⋂ ; ⋃ )
 
 -- Imports from the Agda Universal Algebras Library ------------------------------
-open import Overture                         using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Signatures              using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 open import Setoid.Algebras.Basic            using  ( ov ; Algebra ; 𝕌[_] )
 open import Order.CompleteLattice            using  ( CompleteLattice )
 open import Setoid.Subalgebras.Subuniverses  using  ( Subuniverses ; Sg ; var

@@ -54,7 +54,7 @@ module Setoid.Subalgebras.Subuniverses where
 
 -- Imports from Agda and the Agda Standard Library ----------------------------------
 open import Agda.Primitive   using () renaming ( Set to Type )
-open import Data.Product     using ( _,_ )
+open import Data.Product     using ( _,_ ; proj₁ ; proj₂ )
 open import Function         using ( _∘_ ; Func )
 open import Level            using ( Level ;  _⊔_ )
 open import Relation.Binary  using ( Setoid )
@@ -64,12 +64,13 @@ import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 open import Relation.Binary.PropositionalEquality using ( refl )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------------
-open import Overture                       using ( proj₁ ; proj₂ ; ArityOf ; Im_⊆_
-                                                 ; OperationSymbolsOf ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Overture.Terms  using ( Term ; ℊ ; node )
-open import Setoid.Algebras  using ( Algebra ; 𝕌[_] ; _^_ ; ov )
-open import Setoid.Terms  using ( module Environment )
-open import Setoid.Homomorphisms  using ( hom ; IsHom )
+open import Overture.Relations             using ( Im_⊆_ )
+open import Overture.Signatures            using ( ArityOf ; OperationSymbolsOf ; 𝓞 ; 𝓥
+                                                 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic using ( Term ; ℊ ; node )
+open import Setoid.Algebras.Basic using ( Algebra ; 𝕌[_] ; _^_ ; ov )
+open import Setoid.Terms.Basic using ( module Environment )
+open import Setoid.Homomorphisms.Basic using ( hom ; IsHom )
 
 private variable
   α β γ ρᵃ ρᵇ ρᶜ ℓ χ : Level

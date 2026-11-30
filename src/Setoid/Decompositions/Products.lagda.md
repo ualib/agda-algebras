@@ -74,9 +74,10 @@ open import Relation.Binary.PropositionalEquality   using ( _≡_ ; subst )
 open import Relation.Binary.Definitions             using ( DecidableEquality )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using ( 𝓞 ; 𝓥 ; Signature ; update
-                                                      ; update-id )
-open import Setoid.Algebras                     using ( Algebra ; 𝕌[_] ; 𝔻[_] ; ⨅ )
+open import Overture.Functions                  using ( update ; update-id )
+open import Overture.Signatures                 using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Algebras.Basic               using ( Algebra ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Products            using ( ⨅ )
 open import Setoid.Congruences.Basic            using ( Con ; _╱_ ; is-equivalence
                                                       ; reflexive )
 open import Setoid.Congruences.Lattice          using ( _≑_ )
@@ -84,8 +85,9 @@ open import Setoid.Congruences.Monolith         using ( ⋂ )
 open import Setoid.Congruences.Permutability    using ( _∘_ )
 open import Setoid.Decompositions.FactorPairs   using ( IsProduct₂ ; to-meet ; from-meet
                                                       ; composite )
-open import Setoid.Functions                    using ( IsInjective ; IsSurjective
-                                                      ; Image_∋_ )
+open import Setoid.Functions.Injective          using ( IsInjective )
+open import Setoid.Functions.Inverses           using ( Image_∋_ )
+open import Setoid.Functions.Surjective         using ( IsSurjective )
 open import Setoid.Homomorphisms.Isomorphisms   using ( _≅_ ; Bijective→≅ ; ≅toInjective )
 open import Setoid.Homomorphisms.Kernels        using ( kercon )
 open import Setoid.Homomorphisms.Noether        using ( FirstIsoTheorem )

@@ -91,7 +91,7 @@ open import Level            using ( _⊔_ ; Level ) renaming ( suc to lsuc )
 open import Relation.Binary  using ( Setoid )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture                     using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures          using ( 𝓞 ; 𝓥 ; Signature )
 open import Setoid.Relations.Continuous  using ( REL-syntax )
 open import Setoid.Algebras.Basic        using ( Algebra ; 𝔻[_] ; 𝕌[_] )
 ```

@@ -123,7 +123,7 @@ open import Data.List.Membership.Propositional.Properties  using  ( ∈-allFin )
 import Algebra.Properties.Group as GroupProperties
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture                                  using  ( filter-length-mono
+open import Overture.Counting                         using  ( filter-length-mono
                                                              ; filter-length-strict )
 open import Classical.Bundles.Group                   using  ( ⟨_⟩ᵍᵖ )
 open import Classical.Structures.Group.Basic          using  ( Group ; module Group-Op )

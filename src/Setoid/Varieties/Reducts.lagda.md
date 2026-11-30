@@ -84,10 +84,10 @@ open import Relation.Unary                 using ( Pred ; _∈_ ; _⊆_ )
 open import Relation.Binary.PropositionalEquality using ( _≡_ ; refl )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                                using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures                     using ( 𝓞 ; 𝓥 ; Signature )
 open import Overture.Signatures.Morphisms           using  ( SigMorphism )
                                                     renaming ( ι to ι-op ; κ to κ-ar )
-open import Overture.Terms                          using  ( Term )
+open import Overture.Terms.Basic                    using  ( Term )
 open import Overture.Terms.Translation              using  ( _✶_ )
 open import Setoid.Algebras.Basic                   using  ( Algebra ; 𝔻[_] )
 open import Setoid.Algebras.Products                using  ( ⨅ )

@@ -58,8 +58,8 @@ open IsEquivalence                                 using  ()
                                                              ; trans to transE )
 
 -- Imports from agda-algebras -----------------------------------------------------
-open import Overture               using ( proj ; projIsOnto ; 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-                                   renaming ( IsSurjective to onto )
+open import Overture.Functions     using ( proj ; projIsOnto ) renaming ( IsSurjective to onto )
+open import Overture.Signatures    using ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
 open import Setoid.Algebras.Basic  using ( Algebra ; _^_ ; ov ; 𝔻[_] ; 𝕌[_])
 
 private variable α ρ β ρᵇ ι : Level

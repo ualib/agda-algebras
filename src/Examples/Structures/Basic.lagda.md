@@ -24,8 +24,8 @@ open import Level                           using ( 0ℓ )
 open import Data.Product                    using ( _,_ ; _×_  )
 open import Relation.Unary                  using ( Pred ; _∈_ )
 
-open import Overture                        using ( 𝟚 ; 𝟛 )
-open import Legacy.Base.Structures          using ( structure )
+open import Overture.Basic                  using ( 𝟚 ; 𝟛 )
+open import Legacy.Base.Structures.Basic    using ( structure )
 open import Examples.Structures.Signatures  using ( S001 ; S∅ ; S0001 )
 ```
 -->

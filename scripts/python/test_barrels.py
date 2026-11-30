@@ -2,8 +2,9 @@
 """
 File: scripts/python/test_barrels.py
 
-Description: Tests for ``barrels.py`` and the front-matter reader it added to
-  ``_utils/literate.py``.
+Description: Tests for ``barrels.py`` (its two rules: no barrel reaches a
+  heavy module, and no module that is not a barrel imports one) and the
+  front-matter reader it added to ``_utils/literate.py``.
 
   Dependency-free: run directly with ``python3 scripts/python/test_barrels.py``
   (prints ``N/N passed`` and exits 0 on success) or under ``pytest`` if it is
@@ -478,6 +479,126 @@ def test_aggregated_reads_the_generated_file() -> None:
 
 
 # --------------------------------------------------------------------------- #
+# The second rule:  a module that is not a barrel imports no barrel
+# --------------------------------------------------------------------------- #
+
+FAMILY = {"A": barrel("A", "A.B", "A.C"), "A.B": leaf("A.B"), "A.C": leaf("A.C")}
+
+
+def line_of(text: str, needle: str) -> int:
+    """The 1-based line of the one line of ``text`` that contains ``needle``."""
+    (number,) = [i + 1 for i, line in enumerate(text.split("\n")) if needle in line]
+    return number
+
+
+def test_a_module_that_imports_a_barrel_fails() -> None:
+    files = {**FAMILY, "M": leaf("M", "A.B", "A")}
+    (problem,) = report_of(files).problems
+    assert problem.kind is b.Kind.IMPORT, problem
+    assert problem.path == ROOT / "M.lagda.md", problem.path
+    assert problem.line == line_of(files["M"], "open import A using"), problem.line
+    assert problem.message.startswith("`M` imports the barrel `A`;"), problem.message
+    assert problem.render().startswith("src/M.lagda.md:"), problem.render()
+
+
+def test_every_form_of_an_import_of_a_barrel_fails() -> None:
+    # Qualified, aliased, public, nested in a module block, and before a
+    # parameterized header: each is an edge to the barrel.
+    forms = {
+        "Q": module("Q", "import A", "module Q where", "x = A.B.x"),
+        "R": module("R", "module R where", "import A as P", "x = P.x"),
+        "S": module("S", "module S where", "open import A using ( x ) public", "y = x"),
+        "T": module("T", "module T where", "private", "  module P where",
+                    "    open import A using ( x ) public", "y = P.x"),
+        "U": module("U", "open import A using ( x )", "module U (y : x) where", "z = y"),
+    }
+    report = report_of({**FAMILY, **forms})
+    assert sorted(p.path.name for p in report.problems) == [
+        f"{n}.lagda.md" for n in sorted(forms)], [p.render() for p in report.problems]
+    assert set(kinds(report)) == {"import"}, kinds(report)
+
+
+def test_a_module_that_imports_the_defining_modules_passes() -> None:
+    files = {**FAMILY, "M": leaf("M", "A.B", "A.C")}
+    assert report_of(files).problems == ()
+
+
+def test_a_barrel_that_imports_a_barrel_passes() -> None:
+    files = {**FAMILY, "Top": barrel("Top", "A", public=False),
+             "Mid": barrel("Mid", "A", "A.B")}
+    report = report_of(files)
+    assert report.problems == (), [p.render() for p in report.problems]
+    assert {m.name for m in report.gated} == {"A", "Top", "Mid"}
+
+
+def test_an_import_of_a_module_outside_the_tree_passes() -> None:
+    # The standard library's own barrels (Data.Product) are not the library's.
+    assert report_of({**FAMILY, "M": leaf("M", "Data.Product", "A.B")}).problems == ()
+
+
+def test_an_import_of_a_header_only_module_passes() -> None:
+    files = {"P": module("P", "module P where"), "M": leaf("M", "P")}
+    assert report_of(files).problems == ()
+
+
+def test_legacy_imports_of_a_barrel_are_reported_unless_gated() -> None:
+    files = {**FAMILY, "Legacy.Base.M": leaf("Legacy.Base.M", "A")}
+    reported = report_of(files)
+    assert reported.problems == (), [p.render() for p in reported.problems]
+    (note,) = reported.legacy_imports
+    assert note.kind is b.Kind.IMPORT and "`Legacy.Base.M` imports the barrel `A`" in note.message
+    gated = report_of(files, legacy=True)
+    assert kinds(gated) == ["import"] and gated.legacy_imports == ()
+
+
+def test_an_import_of_a_legacy_barrel_outside_legacy_fails() -> None:
+    files = {"Legacy.Base.S": barrel("Legacy.Base.S", "Legacy.Base.S.Basic"),
+             "Legacy.Base.S.Basic": leaf("Legacy.Base.S.Basic"),
+             "Examples.S": leaf("Examples.S", "Legacy.Base.S")}
+    assert kinds(report_of(files)) == ["import"]
+
+
+def test_an_unclassified_module_is_held_to_the_rule() -> None:
+    # A header the checker cannot read makes a module an ordinary one, so its
+    # imports of barrels are still gated, beside the problem that says why.
+    text = module("M", "open import A using ( x )", "module N where", "y = x")
+    report = report_of({**FAMILY, "M": text})
+    assert sorted(kinds(report)) == ["import", "unclassified"], kinds(report)
+
+
+def test_the_aggregators_may_import_barrels() -> None:
+    files = {**FAMILY, "M": leaf("M", "A.B"), "Top": barrel("Top", "A", "M", public=False)}
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch) / "src"
+        _write(root, files)
+        assert "import A\n" in (root / "Everything.agda").read_text(encoding="utf-8")
+        status, out = _main(str(root))
+        assert status == 0, out
+
+
+def test_the_command_line_reports_an_import_of_a_barrel() -> None:
+    files = {**FAMILY, "M": leaf("M", "A"), "Legacy.Base.L": leaf("Legacy.Base.L", "A")}
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch) / "src"
+        _write(root, files)
+        status, out = _main(str(root))
+        line = line_of(files["M"], "open import A using")
+        assert status == 1, out
+        assert f"{root / 'M.lagda.md'}:{line}: `M` imports the barrel `A`;" in out, out
+        assert "1 import of a barrel in Legacy/ reported only; 1 problem (0 barrel, 1 import," in out, out
+        assert "Legacy.Base.L.lagda.md" not in out, out
+        status, out = _main(str(root), "--list")
+        assert "Imports of a barrel in Legacy/, reported only (1):\n  " in out, out
+        assert "`Legacy.Base.L` imports the barrel `A`" in out, out
+        status, out = _main(str(root), "--include-legacy")
+        assert status == 1 and "2 problems (0 barrel, 2 import," in out, out
+        status, out = _main(str(root), "--json")
+        record = json.loads(out)
+        assert [p["kind"] for p in record["problems"]] == ["import"], record["problems"]
+        assert len(record["legacy_imports"]) == 1, record
+
+
+# --------------------------------------------------------------------------- #
 # The audit
 # --------------------------------------------------------------------------- #
 
@@ -581,8 +702,8 @@ def test_the_command_line_surface() -> None:
         assert "Heavy through imports (2):\n  C  (C → Legacy.Base.H)\n  Legacy.Base  (" in out, out
         assert out.rstrip().endswith(
             "2 barrels (1 gated, 1 in Legacy/ reported only), 0 header-only; "
-            "1 marked heavy, 2 heavy through imports; 0 problems (0 barrel, 0 build, "
-            "0 marker, 0 cannot classify)."), out
+            "1 marked heavy, 2 heavy through imports; 0 problems (0 barrel, 0 import, "
+            "0 build, 0 marker, 0 cannot classify)."), out
         status, out = _main(str(root), "--include-legacy")
         assert status == 1 and "barrel `Legacy.Base` imports `Legacy.Base.H`" in out, out
         status, out = _main(str(root), "--json")
@@ -646,7 +767,7 @@ def _run() -> int:
     for t in tests:
         try:
             t()
-        except AssertionError as e:  # noqa: PERF203
+        except Exception as e:  # noqa: BLE001, PERF203  (a failed unpack is a failure too)
             failures.append((t.__name__, e))
     for name, err in failures:
         print(f"FAIL {name}: {err}")

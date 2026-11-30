@@ -41,7 +41,7 @@ open import Classical.Structures.Monoid            using ( Monoid ; module Monoi
 open import Classical.Theories.Monoid              using ( assoc ; idˡ ; idʳ )
 open import Classical.Theories.CommutativeMonoid   using ( Eq-CommutativeMonoid ; Th-CommutativeMonoid ; comm )
                                                    renaming ( assoc to assocᶜ ; idˡ to idˡᶜ ; idʳ to idʳᶜ )
-open import Overture.Terms {𝑆 = Sig-Monoid}        using (Term ; ℊ )
+open import Overture.Terms.Basic {𝑆 = Sig-Monoid}  using ( Term ; ℊ )
 open import Setoid.Algebras.Basic                  using ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Varieties.EquationalLogic       using ( _⊧_≈_ )
 

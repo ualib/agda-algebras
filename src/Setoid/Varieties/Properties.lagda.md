@@ -34,16 +34,18 @@ open import Relation.Unary   using ( Pred ; _∈_ )
 import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ---------------------------------------------
-open  import Overture                           using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open  import Overture.Terms                     using  ( Term ; ℊ )
-open  import Setoid.Algebras                    using  ( Algebra ; Lift-Algˡ ; ov
-                                                       ; 𝕌[_] ; 𝔻[_] ; ⨅ )
-open  import Setoid.Functions                   using  ( InvIsInverseʳ ; SurjInv )
-open  import Setoid.Homomorphisms               using  ( hom ; _≅_ ; mkiso ; Lift-≅ˡ
-                                                       ; ≅-sym ; _IsHomImageOf_ )
-open  import Setoid.Subalgebras                 using  ( _≤_ ; SubalgebrasOfClass )
-open  import Setoid.Terms                       using  ( 𝑻 ; module Environment
-                                                       ; comm-hom-term ; interp-prod
+open import Overture.Signatures                 using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Overture.Terms.Basic                using  ( Term ; ℊ )
+open import Setoid.Algebras.Basic               using  ( Algebra ; Lift-Algˡ ; ov ; 𝕌[_] ; 𝔻[_] )
+open import Setoid.Algebras.Products            using  ( ⨅ )
+open import Setoid.Functions.Inverses           using  ( InvIsInverseʳ )
+open import Setoid.Functions.Surjective         using  ( SurjInv )
+open import Setoid.Homomorphisms.Basic          using  ( hom )
+open import Setoid.Homomorphisms.HomomorphicImages using  ( _IsHomImageOf_ )
+open import Setoid.Homomorphisms.Isomorphisms   using  ( _≅_ ; mkiso ; Lift-≅ˡ ; ≅-sym )
+open import Setoid.Subalgebras.Basic            using  ( _≤_ ; SubalgebrasOfClass )
+open import Setoid.Terms.Basic                  using  ( 𝑻 ; module Environment )
+open import Setoid.Terms.Operations             using  ( comm-hom-term ; interp-prod
                                                        ; term-agreement )
 open  import Setoid.Varieties.SoundAndComplete  using  ( _⊧_ ; _⊫_ ; ⊫-proof ; _≈̇_
                                                        ; _⊢_▹_≈_ )

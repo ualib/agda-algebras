@@ -36,7 +36,7 @@ open import Relation.Binary    using  ( Setoid ; IsEquivalence )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Overture.Signatures                using  ( Signature )
-open import Overture.Terms                     using  ( Term ; ℊ )
+open import Overture.Terms.Basic               using  ( Term ; ℊ )
 open import Overture.Terms.Interpretation      using  ( Interpretation ; _✦_ )
 open import Setoid.Algebras.Basic              using  ( Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Congruences.Basic           using  ( Con ; reflexive ; is-equivalence )

@@ -71,7 +71,7 @@ open import Level                          using ( Level )
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Overture.Signatures            using ( 𝓞 ; 𝓥 ; Signature )
 open import Overture.Signatures.Morphisms  using ( SigMorphism ; ι ; κ ; id-morphism ; _∘ₛ_ )
-open import Overture.Terms                 using ( Term ; ℊ ; node )
+open import Overture.Terms.Basic           using ( Term ; ℊ ; node )
 open import Overture.Terms.Translation     using ( _✶_ )
 open import Setoid.Terms.Basic             using ( _≐_ ; ≐-isRefl ; Sub ; _[_] ; TermSetoid )
 

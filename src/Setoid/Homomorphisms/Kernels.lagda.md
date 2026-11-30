@@ -49,10 +49,11 @@ open  import Relation.Binary                        using ( Setoid ; IsEquivalen
 open  import Relation.Binary.PropositionalEquality  using (refl)
 
 -- Imports from the Agda Universal Algebra Library ------------------------------------------
-open  import Overture                    using ( kerRel ; kerRelOfEquiv ; 𝓞 ; 𝓥 ; Signature)
-open  import Setoid.Functions            using ( Image_∋_ )
-open  import Setoid.Algebras             using ( Algebra ; _^_ ; 𝔻[_] )
-open  import Setoid.Congruences          using ( _∣≈_ ; Con ; mkcon ; _╱_ ; IsCongruence
+open import Overture.Relations           using ( kerRel ; kerRelOfEquiv )
+open import Overture.Signatures          using ( 𝓞 ; 𝓥 ; Signature )
+open import Setoid.Functions.Inverses    using ( Image_∋_ )
+open import Setoid.Algebras.Basic        using ( Algebra ; _^_ ; 𝔻[_] )
+open import Setoid.Congruences.Basic     using ( _∣≈_ ; Con ; mkcon ; _╱_ ; IsCongruence
                                                ; reflexive ; is-equivalence ; is-compatible )
 open  import Setoid.Homomorphisms.Basic  using ( hom ; IsHom ; epi ; IsEpi ; epi→hom ; 𝒾𝒹 )
 

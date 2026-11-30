@@ -96,7 +96,7 @@ open import Relation.Binary   using ( Setoid ) renaming ( Rel to BinaryRel )
 open import Relation.Nullary  using ( ¬_ )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                     using  ( 𝑆 )
+open import Overture.Signatures          using  ( 𝑆 )
 open import Setoid.Algebras.Basic        using  ( ov ; Algebra ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Congruences.Basic     using  ( Con ; 𝟙[_] )
 open import Setoid.Congruences.Lattice   using  ( _≑_ )

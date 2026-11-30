@@ -31,7 +31,7 @@ open import Function.Construct.Identity     using ( ↔-id )
 open import Level                           using ( Level )
 
 open import Setoid.Congruences.ChainJoin    using ( Finitary )
-open import Setoid.Varieties.Maltsev        using ( Sig-Maltsev ; m-Op )
+open import Setoid.Varieties.Maltsev.Basic  using ( Sig-Maltsev ; m-Op )
 ```
 -->
 

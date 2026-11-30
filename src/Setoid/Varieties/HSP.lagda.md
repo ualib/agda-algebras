@@ -28,13 +28,20 @@ open import Relation.Binary  using ( Setoid )
 open import Relation.Unary   using ( Pred ; _∈_ ; _⊆_ )
 
 -- -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                           using  ( 𝑆 )
-open import Setoid.Algebras                    using  ( Algebra ; ov ; Lift-Alg ; ⨅ )
-open import Setoid.Homomorphisms
-open import Setoid.Relations                   using  ( fkerPred )
-open import Setoid.Subalgebras                 using  ( _≤_ ; mon→≤ )
-open import Setoid.Terms                       using  ( module Environment ; lift-hom
-                                                      ; 𝑻 ; free-lift ; free-lift-interp )
+open import Overture.Signatures                using  ( 𝑆 )
+open import Setoid.Algebras.Basic              using  ( Algebra ; ov ; Lift-Alg )
+open import Setoid.Algebras.Products           using  ( ⨅ )
+open import Setoid.Homomorphisms.Basic         using  ( hom ; mon ; IsMon ; IsHom ; epi
+                                                      ; epi→ontohom )
+open import Setoid.Homomorphisms.Factor        using  ( HomFactor )
+open import Setoid.Homomorphisms.HomomorphicImages using  ( _IsHomImageOf_ )
+open import Setoid.Homomorphisms.Isomorphisms  using  ( ≅-refl )
+open import Setoid.Homomorphisms.Products      using  ( ⨅-hom-co )
+open import Setoid.Relations.Discrete          using  ( fkerPred )
+open import Setoid.Subalgebras.Basic           using  ( _≤_ ; mon→≤ )
+open import Setoid.Terms.Basic                 using  ( module Environment ; 𝑻 )
+open import Setoid.Terms.Operations            using  ( free-lift-interp )
+open import Setoid.Terms.Properties            using  ( lift-hom ; free-lift )
 open import Setoid.Varieties.Closure           using  ( S ; P ; S-idem ; V ; V′ ; V-≅-lc )
 open import Setoid.Varieties.FreeAlgebras      using  ( module FreeHom
                                                       ; 𝔽-ModTh-epi-lift )

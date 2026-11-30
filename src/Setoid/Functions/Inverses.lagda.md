@@ -19,13 +19,13 @@ module Setoid.Functions.Inverses where
 -- Imports from Agda and the Agda Standard Library --------------------
 open import Agda.Primitive    using ( _⊔_ ; Level ) renaming ( Set to Type )
 open import Function          using ( _$_ )   renaming ( Func to _⟶_ )
-open import Data.Product      using ( _,_ ; Σ-syntax )
-                              renaming ( _×_ to _∧_)
+open import Data.Product      using ( _,_ ; Σ-syntax ; proj₁ ; proj₂ )
+                              renaming ( _×_ to _∧_ )
 open import Relation.Unary    using ( Pred ; _∈_ )
 open import Relation.Binary   using ( Setoid ; _Preserves_⟶_ )
 
 -- Imports from agda-algebras -----------------------------------------
-open import Overture using ( proj₁ ; proj₂ ; ∃-syntax )
+open import Overture.Basic using ( ∃-syntax )
 
 private variable α ρᵃ β ρᵇ : Level
 ```

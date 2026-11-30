@@ -50,11 +50,15 @@ open import Relation.Nullary                       using ( ¬_ ; Dec )
 open import Relation.Nullary.Decidable             using ( ¬? ; decidable-stable )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
-open import Overture                            using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
-open import Setoid.Functions                    using  ( IsInjective ; IsSurjective )
-open import Setoid.Algebras                     using  ( Algebra ; ⨅ )
-open import Setoid.Congruences                  using  ( Con )
-open import Setoid.Homomorphisms                using  ( hom ; kercon ; _≅_ ; Bijective→≅ )
+open import Overture.Signatures                 using  ( 𝓞 ; 𝓥 ; Signature ; 𝑆 )
+open import Setoid.Functions.Injective          using  ( IsInjective )
+open import Setoid.Functions.Surjective         using  ( IsSurjective )
+open import Setoid.Algebras.Basic               using  ( Algebra )
+open import Setoid.Algebras.Products            using  ( ⨅ )
+open import Setoid.Congruences.Basic            using  ( Con )
+open import Setoid.Homomorphisms.Basic          using  ( hom )
+open import Setoid.Homomorphisms.Isomorphisms   using  ( _≅_ ; Bijective→≅ )
+open import Setoid.Homomorphisms.Kernels        using  ( kercon )
 open import Setoid.Congruences.Monolith         using  ( HasMonolith ; Nonzero
                                                        ; BelowDiagonal ; mono-nonzero
                                                        ; IsSubdirectlyIrreducible

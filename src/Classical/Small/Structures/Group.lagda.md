@@ -25,7 +25,7 @@ open import Agda.Primitive                          using () renaming ( Set to T
 open import Level                                   using ( 0ℓ ; suc )
 open import Relation.Binary.PropositionalEquality   using ( _≡_ )
 
-import Classical.Structures.Group as Polymorphic
+import Classical.Structures.Group.Basic as Polymorphic
 ```
 -->
 
