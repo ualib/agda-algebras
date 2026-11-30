@@ -398,6 +398,56 @@ EOF
           agda-algebras = mkAgdaAlgebras agdaPkgs;
         });
 
+      # ---- A downstream check against the package (#644) -------------------
+      # A scratch library that depends on the standard library and this one
+      # checks a module importing Classical.Structures.Group.Basic, with a
+      # libraries file that names the two packages, as a downstream shell
+      # writes it.  The check passes only if Agda checks the scratch module
+      # alone: every interface it needs loads from the store, where a
+      # recheck could not write (the sandbox's store is read-only).
+      checks = forAllSystems ({ system, pkgs }:
+        let
+          agdaPkgs = mkAgdaPackages system pkgs;
+          agdaEnv = mkAgdaEnv agdaPkgs;
+          library = mkAgdaAlgebras agdaPkgs;
+        in {
+          downstream = pkgs.runCommand "agda-algebras-downstream-check"
+            (nixpkgs.lib.optionalAttrs (! pkgs.stdenv.hostPlatform.isDarwin) {
+              LC_ALL = "C.UTF-8";
+            })
+            ''
+              mkdir work
+              cd work
+              export AGDA_DIR="$PWD/.agda"
+              mkdir -p "$AGDA_DIR"
+              {
+                cat ${agdaEnv.libraryFile}
+                echo "${library}/agda-algebras.agda-lib"
+              } > "$AGDA_DIR/libraries"
+              : > "$AGDA_DIR/defaults"
+              printf '%s\n' 'name: downstream' \
+                'depend: standard-library-2.4 agda-algebras' \
+                'include: .' > downstream.agda-lib
+              printf '%s\n' '{-# OPTIONS --without-K --exact-split --safe #-}' \
+                'module Downstream where' \
+                'open import Classical.Structures.Group.Basic' > Downstream.agda
+              status=0
+              ${agdaEnv}/bin/agda --no-default-libraries \
+                --library-file "$AGDA_DIR/libraries" Downstream.agda \
+                > log 2>&1 || status=$?
+              cat log
+              checked=$(grep -c 'Checking' log || true)
+              if [ "$status" -ne 0 ] || [ "$checked" -ne 1 ] \
+                  || ! grep -q '^Checking Downstream ' log; then
+                echo "expected Downstream alone to be checked, exit 0;" \
+                  "got exit $status and $checked Checking lines"
+                exit 1
+              fi
+              mkdir -p "$out"
+              cp log "$out/log"
+            '';
+        });
+
       # ---- The Agda package set, for downstream libraries -------------------
       # The set the packages above come from: the pinned Agda, its
       # standard library, this library, and the set's mkDerivation, with
