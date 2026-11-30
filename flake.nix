@@ -56,6 +56,39 @@
 #   then move stdlibRev and stdlibHash (or, once the override is gone,
 #   `nix flake update`).  Skipping the first step produces a clear
 #   dependency-resolution error at `make check` time, not a silent upgrade.
+#
+#   This repository's own `make check` resolves `agda-algebras` to the
+#   checkout (the shell's libraries file names $ROOT/agda-algebras.agda-lib).
+#   A downstream library resolves it to the package instead (#644):
+#   packages.<system>.agda-algebras, the sources, agda-algebras.agda-lib and
+#   an interface file for every module, built by Nix and pushed by CI to the
+#   formalverification cache.  The downstream's libraries file names the
+#   standard library and the package, as follows:
+#
+#     /nix/store/<hash>-standard-library-2.4.1/standard-library.agda-lib
+#     /nix/store/<hash>-agda-algebras-3.0-dev/agda-algebras.agda-lib
+#
+#   (`cat ${packages.<system>.default.libraryFile}` prints the first line),
+#   or takes an Agda that has both from the package set this flake exports,
+#   legacyPackages.<system>.agdaPackages:
+#
+#     agdaPackages.agda.withPackages
+#       [ agdaPackages.standard-library agdaPackages.agda-algebras ]
+#
+#   Agda then loads every interface from the store and checks no module of
+#   this library, on two conditions, as follows:
+#     - The downstream check passes Agda no option that the package's build
+#       did not, and the build passes none but RTS options.  An option
+#       belongs in a module's OPTIONS pragma or in the downstream library
+#       file's `flags:`; on the command line, `--exact-split` or
+#       `-WnoUserWarning` makes Agda check the stored modules again, and
+#       fail writing their interfaces into the read-only store (measured
+#       2026-11-30).
+#     - The cache holds the package only for a commit CI built, with this
+#       flake's own nixpkgs: a downstream pins its agda-algebras input to
+#       such a commit and makes its nixpkgs follow agda-algebras/nixpkgs, or
+#       its Nix builds the package itself (1 min 17 s on a workstation on
+#       2026-11-30).
 # =============================================================================
 {
   description = "agda-algebras — a formalization of Universal Algebra in Agda";
@@ -106,7 +139,7 @@
             Agda = agda.packages.${system}.base;
           };
         in {
-          inherit (agdaPackages) agda;
+          inherit (agdaPackages) agda mkDerivation;
           standard-library = agdaPackages.standard-library.overrideAttrs (_: {
             version = "2.4.1";
             src = pkgs.fetchFromGitHub {
@@ -119,6 +152,88 @@
         };
 
       mkAgdaEnv = ap: ap.agda.withPackages [ ap.standard-library ];
+
+      # ---- The library, with its interface files (#644) -------------------
+      # The package holds the sources, agda-algebras.agda-lib and an
+      # interface file for every module, under _build/<Agda version>/agda/,
+      # where Agda looks for them; a downstream that registers the package's
+      # library file loads the interfaces and checks no module of this
+      # library.  It is built as the standard library is, by the package
+      # set's mkDerivation, whose install phase copies the sources and the
+      # interfaces to $out.
+      #
+      # The source is src/'s modules and the library file alone, so a change
+      # to the documentation, the scripts or the CI reuses the cached
+      # package.  The generated aggregators are left out (a checkout built as
+      # a path: flake may hold them), and `--build-library` checks every
+      # module under the library file's `include:` instead, Legacy/ included.
+      #
+      # The build passes Agda no option at all, only the heap bounds of `make
+      # check`, which are RTS options and leave the interfaces as a check
+      # without them would write them: an interface built under an option
+      # that the importing check does not use is checked again, and a
+      # downstream cannot write into the store.  The install check fails the
+      # build if any module lacks its interface.
+      librarySrc = let fs = nixpkgs.lib.fileset; in fs.toSource {
+        root = ./.;
+        fileset = fs.unions [
+          ./agda-algebras.agda-lib
+          (fs.fileFilter
+            (f: nixpkgs.lib.hasSuffix ".lagda.md" f.name
+                || (f.hasExt "agda"
+                    && ! builtins.elem f.name
+                         [ "Everything.agda" "EverythingLegacy.agda" ]))
+            ./src)
+        ];
+      };
+
+      mkAgdaAlgebras = ap: ap.mkDerivation {
+        pname = "agda-algebras";
+        version = "3.0-dev";
+        src = librarySrc;
+        buildInputs = [ ap.standard-library ];
+
+        buildPhase = ''
+          runHook preBuild
+          agda +RTS -M6G -A128M -RTS --build-library
+          runHook postBuild
+        '';
+
+        doInstallCheck = true;
+        installCheckPhase = ''
+          runHook preInstallCheck
+          cd "$out"
+          builds=( _build/*/agda )
+          if [ "''${#builds[@]}" -ne 1 ] || [ ! -d "''${builds[0]}" ]; then
+            echo "expected one interface directory, found: ''${builds[*]}"
+            exit 1
+          fi
+          modules=0
+          missing=0
+          while IFS= read -r f; do
+            m="''${f%.lagda.md}"
+            m="''${m%.agda}"
+            modules=$((modules + 1))
+            if [ ! -f "''${builds[0]}/$m.agdai" ]; then
+              echo "no interface for $f"
+              missing=$((missing + 1))
+            fi
+          done < <(find src \( -name '*.lagda.md' -o -name '*.agda' \) | LC_ALL=C sort)
+          if [ "$modules" -eq 0 ] || [ "$missing" -ne 0 ]; then
+            echo "$missing of $modules modules have no interface"
+            exit 1
+          fi
+          echo "every one of the $modules modules has its interface in ''${builds[0]}"
+          runHook postInstallCheck
+        '';
+
+        meta = {
+          description = "agda-algebras, a formalization of universal algebra in Agda, with its interface files";
+          homepage = "https://github.com/ualib/agda-algebras";
+          license = nixpkgs.lib.licenses.asl20;
+          platforms = nixpkgs.lib.platforms.unix;
+        };
+      };
 
       # ---- Python environment (docs pipeline + script tooling) ------------
       # ONE python3.withPackages environment serves the whole repo, and it
@@ -276,8 +391,22 @@ EOF
         });
 
       # ---- Packages (handy for CI and downstream flakes) -------------------
-      packages = forAllSystems ({ system, pkgs }: {
-        default = mkAgdaEnv (mkAgdaPackages system pkgs);
+      packages = forAllSystems ({ system, pkgs }:
+        let agdaPkgs = mkAgdaPackages system pkgs;
+        in {
+          default = mkAgdaEnv agdaPkgs;
+          agda-algebras = mkAgdaAlgebras agdaPkgs;
+        });
+
+      # ---- The Agda package set, for downstream libraries -------------------
+      # The set the packages above come from: the pinned Agda, its
+      # standard library, this library, and the set's mkDerivation, with
+      # which a downstream library builds its own package on this one, and
+      # `agda.withPackages`, which gives an Agda environment that has them.
+      legacyPackages = forAllSystems ({ system, pkgs }: {
+        agdaPackages =
+          let agdaPkgs = mkAgdaPackages system pkgs;
+          in agdaPkgs // { agda-algebras = mkAgdaAlgebras agdaPkgs; };
       });
 
       # ---- Minimal overlay for downstream consumers ------------------------
