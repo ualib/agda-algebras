@@ -34,7 +34,7 @@ This pins Agda 2.9.0 and standard-library 2.4.1 via the repository's flake, whic
 
 ### Slow modules stay out of barrels
 
-`make check` checks every module through the generated aggregators (`src/Everything.agda`, and `src/EverythingLegacy.agda` for the frozen tree), so a slow module costs the build what it costs; it must not also cost every reader who imports a barrel (a module that only imports others, such as the root `agda-algebras` or `Examples.Classical.Groups`).  If a module you add takes 3 seconds or more to check on its own, as `make PROFILE=modules profile` reports after `make clean` (pinned to a performance core, if your processor has efficiency cores too), mark it `check-cost: heavy` in its front matter, say what it costs in its prose, and leave it out of its barrel, whose prose should link to it instead.  `make barrels` enforces this from the markers; [Barrels and slow modules](docs/STYLE_GUIDE.md#barrels-and-slow-modules) in the style guide has the details.
+`make check` checks every module through the generated aggregators (`src/Everything.agda`, and `src/EverythingLegacy.agda` for the frozen tree), so a slow module costs the build what it costs; it must not also cost every reader who imports a barrel (a module that only imports others, such as the root `agda-algebras` or `Examples.Classical.Groups`).  If a module you add takes 3 seconds or more to check on its own, as `make PROFILE=modules profile` reports after `make clean` (pinned to a performance core, if your processor has efficiency cores too), mark it `check-cost: heavy` in its front matter, say what it costs in its prose, and leave it out of its barrel, whose prose should link to it instead.  `make barrels` enforces this from the markers, and it fails as well on a module that is not a barrel and imports one (see [Imports](#imports) below); [Barrels and slow modules](docs/STYLE_GUIDE.md#barrels-and-slow-modules) in the style guide has the details.
 
 ### Editor
 
@@ -191,6 +191,7 @@ These comments are not decoration — they are part of the training corpus we ho
 ### Imports
 
 +  Tight `using (...)` clauses, not bare `open import X`.
++  Import each name from the module that defines it, never from a barrel (a module that only imports others, such as `Overture` or `Setoid.Algebras`): write `open import Overture.Signatures using ( Signature )`, not `open import Overture using ( Signature )`.  A barrel may import barrels, and the generated aggregators are exempt.  The barrels stay, for the library's organization and its documentation; an import of one makes every importer of your module check the barrel's whole family.  `make barrels` enforces this, and [Barrels and slow modules](docs/STYLE_GUIDE.md#barrels-and-slow-modules) in the style guide has the details.
 +  Group imports into blocks: stdlib first, then our own modules, with a blank line between.
 
 ---

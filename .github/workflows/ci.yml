@@ -153,8 +153,10 @@ jobs:
   # build still checks it through Everything.agda (STYLE_GUIDE § "Barrels and
   # slow modules", issue #603).  The job reads the markers and never times
   # anything, so it is deterministic.  It fails when a barrel reaches a marked
-  # module, naming the chain, or when a marked module leaves the aggregators.
-  # See `make barrels` and scripts/python/barrels.py.
+  # module, naming the chain, when a marked module leaves the aggregators, or
+  # when a module that is not a barrel imports one, since every importer of
+  # that module would check the barrel's whole family (issue #643).  See
+  # `make barrels` and scripts/python/barrels.py.
   # ---------------------------------------------------------------------------
   barrels:
     name: Barrels and slow modules
