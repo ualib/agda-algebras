@@ -49,7 +49,7 @@ open import Overture.Operations.Properties    using  ( Associative? ; Commutativ
 open import Classical.Bundles.Group           using  ( ⟨_⟩ᵍᵖ ; ⟪_⟫ᵍᵖ )
 open import Classical.Small.Structures.Group  using  ( Group ; eqsToGroup )
 
-import Classical.Structures.Group as Polymorphic
+import Classical.Structures.Group.Basic as Polymorphic
 ```
 -->
 

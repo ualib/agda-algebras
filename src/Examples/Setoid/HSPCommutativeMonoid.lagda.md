@@ -45,8 +45,8 @@ open import Relation.Unary        using ( Pred ; _∈_ )
 -- Imports from the Agda Universal Algebra Library -----------------------------
 open import Examples.Classical.CommutativeMonoid                using  ( ℕ-commutativeMonoid )
 open import Classical.Signatures.Monoid                         using  ( Sig-Monoid ; ∙-Op )
-open import Overture.Terms {𝑆 = Sig-Monoid}                     using  ( Term ; ℊ ; node )
-open import Setoid.Algebras                    using  ( Algebra )
+open import Overture.Terms.Basic {𝑆 = Sig-Monoid}               using  ( Term ; ℊ ; node )
+open import Setoid.Algebras.Basic              using  ( Algebra )
 open import Setoid.Varieties.Closure           using  ( V ; V′ ; V-expa′ )
 open import Setoid.Varieties.Preservation      using  ( V-id1 )
 open import Setoid.Varieties.SoundAndComplete  using  ( _⊫_ ; ⊫-proof

@@ -54,7 +54,7 @@ open import Relation.Unary                         using ( Pred ; _∈_ )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
 open import Classical.Signatures.Group             using ( Sig-Group ; ∙-Op ; ε-Op ; ⁻¹-Op )
-open import Setoid.Algebras        using ( Algebra )
+open import Setoid.Algebras.Basic  using ( Algebra )
 open import Setoid.Signatures                      using  ( ⟨_⟩ )
 
 open Func renaming ( to to _⟨$⟩_ )

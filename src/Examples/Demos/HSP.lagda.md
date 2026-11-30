@@ -76,7 +76,7 @@ We also make use of the following definitions from [Agda][]'s standard library (
 
 ```agda
 -- Import universe levels and Signature type (described below) from the agda-algebras library.
-open import Overture using ( 𝓞 ; 𝓥 ; Signature )
+open import Overture.Signatures using ( 𝓞 ; 𝓥 ; Signature )
 module Examples.Demos.HSP {𝑆 : Signature 𝓞 𝓥} where
 
 -- Import 16 definitions from the Agda Standard Library.

@@ -37,7 +37,7 @@ open import Relation.Binary.PropositionalEquality as ≡ using ( _≡_ )
 open import Relation.Nullary  using ( ¬_ )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture using ( Signature )
+open import Overture.Signatures using ( Signature )
 
 open Func renaming ( to to _⟨$⟩_ )
 ```
@@ -51,8 +51,8 @@ The empty signature has no operation symbols (`⊥`), hence no arities.
 𝑆₀ : Signature 0ℓ 0ℓ
 𝑆₀ = ⊥ , λ ()
 
-open import Setoid.Algebras     using ( Algebra )
-open import Setoid.Congruences  using ( Con ; mkcon )
+open import Setoid.Algebras.Basic using ( Algebra )
+open import Setoid.Congruences.Basic using ( Con ; mkcon )
 open import Setoid.Signatures            using ( ⟨_⟩ )
 
 -- The two-element algebra: carrier Bool with ≡, and no operations to interpret.

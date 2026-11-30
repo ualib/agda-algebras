@@ -27,7 +27,7 @@ open import Data.Empty                    using () renaming ( ⊥ to 𝟘 )
 open import Data.Unit.Base                using () renaming ( ⊤ to 𝟙 ; tt to 𝟎 )
 open import Level                         using () renaming ( 0ℓ to ℓ₀ )
 
-open import Overture                      using ( 𝟚 ; 𝟛 )
+open import Overture.Basic                using ( 𝟚 ; 𝟛 )
 open import Legacy.Base.Structures.Basic  using ( signature )
 ```
 -->

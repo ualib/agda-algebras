@@ -91,7 +91,15 @@ open import Classical.Structures.Group.Simple
                                        using  ( NontrivialCenterless
                                               ; nonabelianSimple→nontrivialCenterless )
 open import Setoid.Algebras.Finite     using  ( FiniteAlgebra )
-import Classical.Structures.Group as Polymorphic
+private
+  module Polymorphic where
+    open import Classical.Structures.Group.Basic         using  ( module Group-Op ) public
+    open import Classical.Structures.Group.Congruences   using  ( module GroupCongruences ) public
+    open import Classical.Structures.Group.Conjugation   using  ( module Conjugate ) public
+    open import Classical.Structures.Group.MinimalNormal using  ( module MinimalNormal ) public
+    open import Classical.Structures.Group.NormalClosure using  ( module NormalClosure ) public
+    open import Classical.Structures.Group.Simple        using  ( module Simple ) public
+    open import Classical.Structures.Group.Subgroups     using  ( IsSubgroup ) public
 import Setoid.Congruences.Simple as SimpleAlgebra
 ```
 -->
