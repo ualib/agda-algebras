@@ -76,6 +76,8 @@ nix develop
 
 inside a clone of the repository.  This pins Agda 2.9.0 and standard-library 2.4.1, writes a project-local Agda library configuration under `.agda/`, and bypasses any Agda or standard-library versions registered elsewhere on the host machine.
 
+A library that depends on agda-algebras can take this repository as a flake input and load its interface files instead of checking its modules: the flake exports the library with an interface file for every module as `packages.<system>.agda-algebras`, which CI pushes to the formalverification cache, and the downstream's libraries file names `${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib` beside the standard library, or its Agda is `agda.withPackages [ standard-library agda-algebras ]` from the package set `legacyPackages.<system>.agdaPackages`.  The cache holds the package for a commit CI built, so pin such a commit and let the downstream's nixpkgs follow agda-algebras' own; see [Using the library from another flake](INSTALL.md#using-the-library-from-another-flake) in `INSTALL.md`.
+
 [`INSTALL.md`](INSTALL.md) also has two paths without Nix, Agda's prebuilt binary and a `cabal` build from source, each with standard-library 2.4.1; CI tests only the toolchain the flake pins.
 
 ### Requirements
