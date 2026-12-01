@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to `agda-algebras`.  This document explains how to set up a development environment, the workflow we use, and the conventions that make contributions easier to review and merge.
 
-The library is currently under active reconstruction for the 3.0 release.  Expect some rough edges; please report them via GitHub issues.
+Version 3.0.0 is the current release, and development continues on `master` toward further 3.x releases.  If you find a rough edge, please report it in a GitHub issue.
 
 ---
 

@@ -72,11 +72,11 @@ nix develop --profile /tmp/aa-dev -c true && cachix push formalverification /tmp
 
 ### Using the library from another flake
 
-A library that depends on agda-algebras can take this repository as a flake input and load the library's interface files from the Nix store, rather than copying the sources out of the store and checking their modules.  The flake exports the library as `packages.<system>.agda-algebras`: the sources, `agda-algebras.agda-lib`, and an interface file for every module, `Legacy/` included, built by Nix.  CI pushes it to the formalverification cache with the Agda environment.  The downstream flake's inputs are as follows:
+A library that depends on agda-algebras can take this repository as a flake input and load the library's interface files from the Nix store, rather than copying the sources out of the store and checking their modules.  The flake exports the library as `packages.<system>.agda-algebras`: the sources, `agda-algebras.agda-lib`, and an interface file for every module, `Legacy/` included, built by Nix.  CI pushes it to the formalverification cache with the Agda environment.  The downstream flake's inputs, pinned to the release `v3.0.0`, are as follows:
 
 ```nix
 inputs = {
-  agda-algebras.url = "github:ualib/agda-algebras/<commit>";
+  agda-algebras.url = "github:ualib/agda-algebras/v3.0.0";
   nixpkgs.follows = "agda-algebras/nixpkgs";
 };
 ```
@@ -108,7 +108,7 @@ let ap = agda-algebras.legacyPackages.${system}.agdaPackages; in {
 
 Agda then checks none of this library's modules, on two conditions, as follows:
 
-+  **The pin**.  The cache holds the package only for a commit that CI built, as that commit's flake builds it: the downstream's `agda-algebras` input names such a commit (a merge to `master`, say), and its nixpkgs follows agda-algebras' own, as above.  Otherwise its Nix builds the package itself (1 min 17 s on a workstation on 2026-11-30), after Agda if the cache lacks that too.
++  **The pin**.  The cache holds the package only for a commit that CI built, as that commit's flake builds it: the downstream's `agda-algebras` input names a release tag, such as `v3.0.0`, or another such commit (a merge to `master`, say), and its nixpkgs follows agda-algebras' own, as above.  A release tag names the merge commit of its pull request, which CI built and pushed on the merge.  Otherwise its Nix builds the package itself (1 min 17 s on a workstation on 2026-11-30), after Agda if the cache lacks that too.
 +  **No Agda option on the command line**.  An interface built under an option that the importing check does not use is checked again, and the store refuses the new interface: with `--exact-split` or `-WnoUserWarning` on the command line, a check fails with `Failed to write interface` and `permission denied` on the standard library's first module.  Put options in each module's `OPTIONS` pragma or in the library file's `flags:`; there, both of those options were harmless.  `--safe`, `--without-K`, `--profile=modules`, `--profile=internal` and RTS options were harmless on the command line too (Agda 2.9.0, 2026-11-30).
 
 The flake's check `checks.<system>.downstream` (`nix build .#checks.x86_64-linux.downstream -L`) checks a scratch module that imports `Classical.Structures.Group.Basic` this way, and passes only if that module is the one Agda checks.

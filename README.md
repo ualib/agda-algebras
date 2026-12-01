@@ -9,7 +9,7 @@
 
 A formalization of universal algebra in [Agda][], built on the [Agda standard library][].  The library defines algebras, homomorphisms, congruences, terms, varieties, and the equational logic that underlies them, with a fully constructive proof of [Birkhoff's HSP theorem](https://agda-algebras.universalalgebra.org/Setoid/Varieties/HSP/#proof-of-the-hsp-theorem) at the centre.  It is being developed both as a working substrate for research in universal algebra and as a high-quality training corpus of Agda proofs for machine learning on formal mathematics.
 
-> **Status**.  Version 3.0 is under active reconstruction on `master`.  The library currently targets Agda 2.9.0 and standard-library 2.4.1.  Expect breaking changes until 3.0 is released; see [`docs/GITHUB_PROJECT.md`](docs/GITHUB_PROJECT.md) for the milestone plan and [`CHANGELOG.md`](CHANGELOG.md) for what has landed so far.
+> **Status**.  Version 3.0.0 is the current release; it targets Agda 2.9.0 and standard-library 2.4.1.  Development continues on `master` toward further 3.x releases, in which a public name that changes is first deprecated, as the [deprecation policy](docs/STYLE_GUIDE.md#deprecation-policy) says.  See [`CHANGELOG.md`](CHANGELOG.md) for what each release holds and [`docs/GITHUB_PROJECT.md`](docs/GITHUB_PROJECT.md) for the milestone plan.
 >
 > **Nix recommended**.  `nix develop` gives the exact toolchain CI tests; nixpkgs does not package Agda 2.9.0 yet, so the flake builds it from the release's sources.  [`INSTALL.md`](INSTALL.md) also covers Agda's prebuilt binaries and `cabal`.
 
@@ -56,9 +56,9 @@ The first `nix develop` downloads and builds the pinned Agda and standard librar
 The 3.0 reconstruction organizes the source tree around a canonical foundation with optional layers built on top of it.
 
 +  **`src/Setoid/`** is the **canonical** development tree for 3.0.  Algebras are sets-with-equivalence (setoids) carrying a signature interpretation that respects the equivalence; homomorphisms preserve both the operations and the equivalence.  Definitions are stated in terms of the `Algebra.Domain` equivalence rather than propositional equality, which makes the eventual port to Cubical Agda largely mechanical.
-+  **`src/Classical/`** builds specific algebraic theories (semigroups, monoids, groups, lattices, rings) on the universal-algebra foundation.  Core structures are Σ-typed for mathematical elegance, with parallel record-typed *bundle views* in `Classical/Bundles/` for stdlib interop.  The scaffold landed under M3-1; concrete structures arrive issue-by-issue under M3-2 onward.  See [ADR-002](docs/adr/002-classical-layer-design.md) for the design.  Lattice theory beyond the lattice foundation (free lattices, distributive and modular lattices, duals, products, ordinal sums) is the library [ualib/agda-lattices](https://github.com/ualib/agda-lattices), which builds on this one.
++  **`src/Classical/`** builds specific algebraic theories (magmas, semigroups, monoids, groups, semilattices, lattices, rings) on the universal-algebra foundation.  Core structures are Σ-typed for mathematical elegance, with parallel record-typed *bundle views* in `Classical/Bundles/` for stdlib interop.  See [ADR-002](docs/adr/002-classical-layer-design.md) for the design.  Lattice theory beyond the lattice foundation (free lattices, distributive and modular lattices, duals, products, ordinal sums) is the library [ualib/agda-lattices](https://github.com/ualib/agda-lattices), which builds on this one.
 +  **`src/Cubical/`** *(planned, v4.0, tracked in M5)* is the long-term canonical target: cubical-Agda counterparts of the `Setoid/` and `Classical/` developments, using the structure identity principle in place of setoid equivalence.
-+  **`src/Base/`** holds the pre-reconstruction development and shared foundations still in use during the 3.0 transition.  M2-1 will move the frozen portions to `src/Legacy/Base/`; new contributions do not land in `Base/` (or later in `Legacy/Base/`).
++  **`src/Legacy/Base/`** holds the frozen pre-reconstruction development, which still type-checks; new contributions do not land there, and [`src/Legacy/Base/DEPRECATED.md`](src/Legacy/Base/DEPRECATED.md) says where each of its definitions now lives.
 +  **`src/Overture/`** holds the small set of definitions shared across `Setoid/`, `Classical/`, and (eventually) `Cubical/`.
 +  **`src/Examples/Demos/`** holds self-contained pedagogical presentations of marquee results.  [`src/Examples/Demos/HSP`](src/Examples/Demos/HSP.lagda.md) is a single-file rendition of Birkhoff's variety theorem suitable for teaching; the canonical proof lives in [`src/Setoid/Varieties/HSP`](src/Setoid/Varieties/HSP.lagda.md), designated canonical under M2-4 (#259).
 
@@ -76,7 +76,7 @@ nix develop
 
 inside a clone of the repository.  This pins Agda 2.9.0 and standard-library 2.4.1, writes a project-local Agda library configuration under `.agda/`, and bypasses any Agda or standard-library versions registered elsewhere on the host machine.
 
-A library that depends on agda-algebras can take this repository as a flake input and load its interface files instead of checking its modules: the flake exports the library with an interface file for every module as `packages.<system>.agda-algebras`, which CI pushes to the formalverification cache, and the downstream's libraries file names `${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib` beside the standard library, or its Agda is `agda.withPackages [ standard-library agda-algebras ]` from the package set `legacyPackages.<system>.agdaPackages`.  The cache holds the package for a commit CI built, so pin such a commit and let the downstream's nixpkgs follow agda-algebras' own; see [Using the library from another flake](INSTALL.md#using-the-library-from-another-flake) in `INSTALL.md`.
+A library that depends on agda-algebras can take this repository as a flake input and load its interface files instead of checking its modules: the flake exports the library with an interface file for every module as `packages.<system>.agda-algebras`, which CI pushes to the formalverification cache, and the downstream's libraries file names `${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib` beside the standard library, or its Agda is `agda.withPackages [ standard-library agda-algebras ]` from the package set `legacyPackages.<system>.agdaPackages`.  The cache holds the package for a commit CI built, such as the release `v3.0.0` (`github:ualib/agda-algebras/v3.0.0`), so pin the release or such a commit and let the downstream's nixpkgs follow agda-algebras' own; see [Using the library from another flake](INSTALL.md#using-the-library-from-another-flake) in `INSTALL.md`.
 
 [`INSTALL.md`](INSTALL.md) also has two paths without Nix, Agda's prebuilt binary and a `cabal` build from source, each with standard-library 2.4.1; CI tests only the toolchain the flake pins.
 
@@ -87,7 +87,7 @@ A library that depends on agda-algebras can take this repository as a flake inpu
 +  [standard-library](https://github.com/agda/agda-stdlib) [2.4.1](https://github.com/agda/agda-stdlib/releases/tag/v2.4.1), the release made for Agda 2.9.0
 +  GNU Make
 
-Older versions of either component are **not** supported on the `master` branch.  To work against the v2.0.1 archival release (which targets Agda 2.6.2 / stdlib 1.7), check out the [`v2.0.1` tag](https://github.com/ualib/agda-algebras/releases/tag/v2.0.1).
+Older versions of either component are **not** supported on the `master` branch.  To work against the v2.0.1 archival release (which targets Agda 2.6.2 / stdlib 1.7), check out the [`v.2.0.1` tag](https://github.com/ualib/agda-algebras/releases/tag/v.2.0.1).
 
 ---
 
@@ -118,9 +118,11 @@ If you are redistributing or building on agda-algebras, please respect these lic
 
 ## Citing
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5765793.svg)](https://doi.org/10.5281/zenodo.5765793)
+[![DOI](https://zenodo.org/badge/360493064.svg)](https://doi.org/10.5281/zenodo.5730533)
 
-The archival reference is the v2.0.1 Zenodo deposit, made for the TYPES 2021 submission:
+Zenodo archives every release of agda-algebras under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533), which resolves to the latest release, and gives each release a version DOI of its own; a paper that used one release should cite that release's version DOI, which its Zenodo record lists.  [`CITATION.cff`](CITATION.cff) holds the citation metadata, which GitHub's "Cite this repository" box offers in APA and BibTeX form.
+
+The archival reference for v2.0.1, the version described in the TYPES 2021 submission, is its Zenodo deposit:
 
 ```bibtex
 @misc{ualib_v2.0.1,
@@ -135,7 +137,7 @@ The archival reference is the v2.0.1 Zenodo deposit, made for the TYPES 2021 sub
 }
 ```
 
-While the 3.0 reconstruction is in development, please cite the GitHub repository directly and pin a commit hash for reproducibility.  A new Zenodo DOI will be minted at the v3.0 release.
+For work done against `master` between releases, cite the latest release and give the commit hash.
 
 To cite the [formalization of Birkhoff's HSP theorem](https://agda-algebras.universalalgebra.org/Setoid/Varieties/HSP/#proof-of-the-hsp-theorem):
 
@@ -206,7 +208,7 @@ The official [Agda Wiki][], [Agda User's Manual][], [Agda Language Reference][],
 [Nix]: https://nixos.org/download.html
 [Programming Languages Foundations in Agda]: https://plfa.github.io/
 [Ralph Freese]: https://math.hawaii.edu/~ralph/
-[Setoid.Varieties.HSP]: src/Setoid/Varieties/HSP.agda
+[Setoid.Varieties.HSP]: src/Setoid/Varieties/HSP.lagda.md
 [Siva Somayyajula]: https://cs.stanford.edu/~siva/
 [Venanzio Capretta]: https://www.cs.nott.ac.uk/~pszvc/
 [William DeMeo]: https://williamdemeo.github.io/
