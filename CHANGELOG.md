@@ -4,7 +4,7 @@
 
 All notable changes to agda-algebras are documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project aspires to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with one exception: a name deprecated in one minor release may be removed in a later minor release, not only in a major one, as the [deprecation policy](docs/STYLE_GUIDE.md#deprecation-policy) says.
 
 ---
 
