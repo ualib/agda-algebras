@@ -37,7 +37,7 @@ A structured plan to modernize the agda-algebras library.  The work is organized
 
 ## Note on version numbering
 
-agda-algebras was released as v2.0.1 in December 2021 ([Zenodo DOI 10.5281/zenodo.5765793](https://doi.org/10.5281/zenodo.5765793)) as an archival artifact for the TYPES 2021 submission.  The reconstruction since then, a major version bump past that release, was released as v3.0.0 on 2026-11-30, before every milestone of this plan was complete (decided that day in issue [#647](https://github.com/ualib/agda-algebras/issues/647)); the milestones still open ship in further 3.x releases, with the deprecation cycle of the style guide for any public name they change.  Every release is archived on Zenodo under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533).  The planned Cubical-canonical successor, in which `src/Cubical/` becomes the default development tree, is planned as v4.0.
+agda-algebras was released as v2.0.1 in December 2021 ([Zenodo DOI 10.5281/zenodo.5765793](https://doi.org/10.5281/zenodo.5765793)) as an archival artifact for the TYPES 2021 submission.  The reconstruction since then, a major version bump past that release, was released as v3.0.0 on 2026-12-01, before every milestone of this plan was complete (decided on 2026-11-30 in issue [#647](https://github.com/ualib/agda-algebras/issues/647)); the milestones still open ship in further 3.x releases, with the deprecation cycle of the style guide for any public name they change.  Every release is archived on Zenodo under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533).  The planned Cubical-canonical successor, in which `src/Cubical/` becomes the default development tree, is planned as v4.0.
 
 ---
 

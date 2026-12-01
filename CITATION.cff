@@ -33,7 +33,7 @@ authors:
     given-names: "Jacques"
     orcid: "https://orcid.org/0000-0001-8993-9804"
 version: 3.0.0
-date-released: "2026-11-30"
+date-released: "2026-12-01"
 license: Apache-2.0
 doi: 10.5281/zenodo.5730533
 identifiers:
