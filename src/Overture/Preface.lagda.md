@@ -104,7 +104,7 @@ The official [Agda Wiki][], [Agda User's Manual][], [Agda Language Reference][],
 
 #### Citing
 
-Citation information — both the v2.0.1 Zenodo archival entry and the BibTeX for the Birkhoff formalization paper — is maintained in the [README's Citing section](https://github.com/ualib/agda-algebras#citing).  While the 3.0 reconstruction is in development, please cite the GitHub repository and pin a commit hash for reproducibility; a new Zenodo DOI will be minted at the v3.0 release.
+Every release of agda-algebras is archived on Zenodo under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533), which resolves to the latest release, and each release has a version DOI of its own, listed on its Zenodo record; a paper that used one release should cite that release's version DOI.  Citation information (the citation file, the v2.0.1 archival entry, and the BibTeX for the paper on the formalization of Birkhoff's theorem) is maintained in the [README's Citing section](https://github.com/ualib/agda-algebras#citing).
 
 #### Contributions welcomed
 
