@@ -66,7 +66,7 @@
 #   standard library and the package, as follows:
 #
 #     /nix/store/<hash>-standard-library-2.4.1/standard-library.agda-lib
-#     /nix/store/<hash>-agda-algebras-3.0-dev/agda-algebras.agda-lib
+#     /nix/store/<hash>-agda-algebras-3.0.0/agda-algebras.agda-lib
 #
 #   (`cat ${packages.<system>.default.libraryFile}` prints the first line),
 #   or takes an Agda that has both from the package set this flake exports,
@@ -189,7 +189,7 @@
 
       mkAgdaAlgebras = ap: ap.mkDerivation {
         pname = "agda-algebras";
-        version = "3.0-dev";
+        version = "3.0.0";
         src = librarySrc;
         buildInputs = [ ap.standard-library ];
 

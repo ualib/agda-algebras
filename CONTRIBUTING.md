@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to `agda-algebras`.  This document explains how to set up a development environment, the workflow we use, and the conventions that make contributions easier to review and merge.
 
-The library is currently under active reconstruction for the 3.0 release.  Expect some rough edges; please report them via GitHub issues.
+Version 3.0.0 is the current release, and development continues on `master` toward further 3.x releases.  If you find a rough edge, please report it in a GitHub issue.
 
 ---
 
@@ -13,7 +13,7 @@ The library is currently under active reconstruction for the 3.0 release.  Expec
 +  **Proof terms are first-class training data**.  We intend this library to serve as a high-quality corpus for machine-learning work on formal proofs.  Contributions should be written with that in mind: prefer small focused theorems over large ones, named helper lemmas over opaque rewrite chains, and rich natural-language comments alongside formal statements.
 +  **One canonical form per concept**.  If a concept is already defined somewhere in the library, please use or re-export the existing definition rather than defining a parallel version with slightly different notation.  When in doubt, open a design-discussion issue first.
 +  **Stable public APIs with deprecation cycles**.  Breaking changes to names or signatures in publicly-used definitions should go through at least one minor-version deprecation cycle.  Internal helpers (not re-exported, not documented) can change without notice.
-+  **The Setoid tree is canonical**.  `src/Setoid/` is the canonical active development tree for 3.0.  `src/Base/` contains the pre-3.0 original development and shared foundations still in use; parts of it will be frozen as `Legacy/Base/` during the 3.0 reconstruction (see M2).  The planned `Classical/` tree (specific algebraic theories, tracked in M3) and `Cubical/` tree (long-term 4.0 target, tracked in M5) do not yet exist.  New contributions usually belong in `Setoid/`; if you're not sure where something fits, open a design-discussion issue first.
++  **The Setoid tree is canonical**.  `src/Setoid/` is the canonical development tree for 3.x, and `src/Classical/` builds specific algebraic theories (magmas through rings) on it.  `src/Legacy/Base/` holds the frozen pre-3.0 development; it still type-checks, and new work does not land there.  The planned `Cubical/` tree (the long-term 4.0 target, tracked in M5) does not yet exist.  New contributions usually belong in `Setoid/` or `Classical/`; if you're not sure where something fits, open a design-discussion issue first.
 
 See [`docs/GITHUB_PROJECT.md`](docs/GITHUB_PROJECT.md) for the milestone roadmap.
 

@@ -1,15 +1,58 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "agda-algebras: the Agda Universal Algebra Library"
+abstract: >-
+  A formalization of universal algebra in Agda, built on the Agda standard
+  library, in which an algebra is a setoid with operations that respect its
+  equality: algebras, homomorphisms and the first isomorphism theorem, terms,
+  subalgebras, products, congruences and quotients, varieties, equational
+  logic with its soundness and completeness, and a constructive proof of
+  Birkhoff's HSP theorem; the congruence and subalgebra lattices of an
+  algebra as complete lattices; subdirectly irreducible algebras and
+  Birkhoff's subdirect representation theorem for finite algebras;
+  Maltsev's theorem, and the theorems of Jónsson and Day for finitary
+  signatures, characterizing congruence-permutable, congruence-distributive
+  and congruence-modular varieties; direct decompositions and the
+  uniqueness of factorization under the strict refinement property, after
+  McKenzie, McNulty and Taylor's Algebras, Lattices, Varieties; signatures
+  as functors, reducts, theory interpretations and the interpretability
+  quasi-order; and, over this foundation, magmas, semigroups, monoids,
+  groups, semilattices, lattices and rings, with bridges to the standard
+  library's bundles and the correspondence between the normal subgroups and
+  the congruences of a group.  Every module is literate Agda in Markdown,
+  checked under --without-K --exact-split --safe with Agda 2.9.0 and
+  standard-library 2.4.1, which the repository's Nix flake pins.  The source
+  code under src/ is licensed under the Apache License 2.0, and the
+  documentation under docs/ under CC BY 4.0.
 authors:
-- family-names: "DeMeo"
-  given-names: "William"
-  orcid: "https://orcid.org/0000-0003-1832-5690"
-- family-names: "Carette"
-  given-names: "Jacques"
-  orcid: "https://orcid.org/0000-0001-8993-9804"
-title: "agda-algebras"
-version: 2.0.1
-doi: 10.5281/zenodo.5730534
-date-released: 2021-12-07
-url: "https://github.com/ualib/agda-algebras"
-
+  - family-names: "DeMeo"
+    given-names: "William"
+    orcid: "https://orcid.org/0000-0003-1832-5690"
+  - family-names: "Carette"
+    given-names: "Jacques"
+    orcid: "https://orcid.org/0000-0001-8993-9804"
+version: 3.0.0
+date-released: "2026-12-01"
+license: Apache-2.0
+doi: 10.5281/zenodo.5730533
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.5730533
+    description: "The concept DOI, for every version: it resolves to the latest release."
+  - type: doi
+    value: 10.5281/zenodo.5765793
+    description: "The DOI of version v.2.0.1 (2021-12-07), the version described in the TYPES 2021 submission."
+  - type: doi
+    value: 10.5281/zenodo.5730534
+    description: "The DOI of version v.2.0.0 (2021-11-26)."
+repository-code: "https://github.com/ualib/agda-algebras"
+url: "https://agda-algebras.universalalgebra.org"
+keywords:
+  - Agda
+  - universal algebra
+  - equational logic
+  - constructive mathematics
+  - dependent types
+  - formalization of mathematics
+  - formal verification
