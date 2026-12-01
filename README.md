@@ -122,6 +122,19 @@ If you are redistributing or building on agda-algebras, please respect these lic
 
 Zenodo archives every release of agda-algebras under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533), which resolves to the latest release, and gives each release a version DOI of its own; a paper that used one release should cite that release's version DOI, which its Zenodo record lists.  [`CITATION.cff`](CITATION.cff) holds the citation metadata, which GitHub's "Cite this repository" box offers in APA and BibTeX form.
 
+For v3.0.0, the current release, whose version DOI is [10.5281/zenodo.24706697](https://doi.org/10.5281/zenodo.24706697):
+
+```bibtex
+@software{agda-algebras_v3.0.0,
+  author    = {De{M}eo, William and Carette, Jacques},
+  title     = {agda-algebras: the {A}gda {U}niversal {A}lgebra {L}ibrary},
+  version   = {3.0.0},
+  year      = 2026,
+  doi       = {10.5281/zenodo.24706697},
+  url       = {https://github.com/ualib/agda-algebras},
+}
+```
+
 The archival reference for v2.0.1, the version described in the TYPES 2021 submission, is its Zenodo deposit:
 
 ```bibtex
