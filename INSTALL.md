@@ -70,6 +70,49 @@ No public cache holds the pinned Agda, which Agda's own flake builds from source
 nix develop --profile /tmp/aa-dev -c true && cachix push formalverification /tmp/aa-dev
 ```
 
+### Using the library from another flake
+
+A library that depends on agda-algebras can take this repository as a flake input and load the library's interface files from the Nix store, rather than copying the sources out of the store and checking their modules.  The flake exports the library as `packages.<system>.agda-algebras`: the sources, `agda-algebras.agda-lib`, and an interface file for every module, `Legacy/` included, built by Nix.  CI pushes it to the formalverification cache with the Agda environment.  The downstream flake's inputs are as follows:
+
+```nix
+inputs = {
+  agda-algebras.url = "github:ualib/agda-algebras/<commit>";
+  nixpkgs.follows = "agda-algebras/nixpkgs";
+};
+```
+
+Its own `.agda-lib` says `depend: standard-library-2.4 agda-algebras`, and the libraries file its shell writes names the standard library and the package, in a shell hook such as the following:
+
+```nix
+{
+  cat ${agda-algebras.packages.${system}.default.libraryFile}
+  echo "${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib"
+  echo "$ROOT/<downstream>.agda-lib"
+} > "$AGDA_DIR/libraries"
+```
+
+with the Agda of `agda-algebras.packages.${system}.default`.  Alternatively, `legacyPackages.<system>.agdaPackages` is the package set the flake builds from (Agda, the standard library, this library, and the set's `mkDerivation`), and `agda.withPackages` gives an Agda environment that has both libraries, while `mkDerivation` builds a downstream library's own package on this one (its `pname` names the library file, `<pname>.agda-lib`):
+
+```nix
+let ap = agda-algebras.legacyPackages.${system}.agdaPackages; in {
+  agdaEnv = ap.agda.withPackages [ ap.standard-library ap.agda-algebras ];
+  library = ap.mkDerivation {
+    pname = "<downstream>";
+    version = "<version>";
+    src = ./.;
+    buildInputs = [ ap.standard-library ap.agda-algebras ];
+    meta = { };
+  };
+}
+```
+
+Agda then checks none of this library's modules, on two conditions, as follows:
+
++  **The pin**.  The cache holds the package only for a commit that CI built, as that commit's flake builds it: the downstream's `agda-algebras` input names such a commit (a merge to `master`, say), and its nixpkgs follows agda-algebras' own, as above.  Otherwise its Nix builds the package itself (1 min 17 s on a workstation on 2026-11-30), after Agda if the cache lacks that too.
++  **No Agda option on the command line**.  An interface built under an option that the importing check does not use is checked again, and the store refuses the new interface: with `--exact-split` or `-WnoUserWarning` on the command line, a check fails with `Failed to write interface` and `permission denied` on the standard library's first module.  Put options in each module's `OPTIONS` pragma or in the library file's `flags:`; there, both of those options were harmless.  `--safe`, `--without-K`, `--profile=modules`, `--profile=internal` and RTS options were harmless on the command line too (Agda 2.9.0, 2026-11-30).
+
+The flake's check `checks.<system>.downstream` (`nix build .#checks.x86_64-linux.downstream -L`) checks a scratch module that imports `Classical.Structures.Group.Basic` this way, and passes only if that module is the one Agda checks.
+
 ### Editor integration under Nix
 
 `agda-mode` is available inside the Nix shell. The simplest pattern is to launch your editor from within `nix develop`. If you use Emacs, `M-x load-library RET agda2-mode RET` will pick up the wrapped Agda. If you use VSCode with the `banacorn.agda-mode` extension, the extension's "Agda Path" setting can be pointed at the `agda` inside the Nix shell (use `which agda` to find the absolute path).

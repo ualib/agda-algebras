@@ -2,7 +2,8 @@
 #  ci.yml — CI Pipeline for agda-algebras
 #  ----------------------------------------------------------------------------
 #
-#  One Agda lane, the library (and the frozen Legacy tree); the span-class lane,
+#  One Agda lane, the library (and the frozen Legacy tree), with the package of
+#  its interface files that a downstream loads (#644); the span-class lane,
 #  which renders the corpus with Agda; the site lane, which builds the site and
 #  fails on any request it would make to another origin; and four pure-Python
 #  lanes: the reference-link check, the barrel check, the docstring-coverage
@@ -85,10 +86,30 @@ jobs:
           # unavailable.  See cachix/cachix-action docs.
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
+      # The library with its interface files, packages.<system>.agda-algebras
+      # (#644).  Its source is src/'s modules and agda-algebras.agda-lib, so
+      # a change to anything else reuses the cached package; a change to
+      # src/ builds it from scratch.  The Cachix step pushes it with the rest
+      # of what the job builds, so that a downstream pinned to a commit this
+      # job built fetches it rather than checking the library's modules.
+      - name: Build the library package
+        run: |
+          set -euxo pipefail
+          nix build .#agda-algebras -L --no-link --print-out-paths
+          nix path-info -S .#agda-algebras
+
+      # A scratch module that imports Classical.Structures.Group.Basic is
+      # checked against the package, and must be the only module checked.
+      - name: A downstream check loads every interface from the package
+        run: |
+          set -euxo pipefail
+          nix build .#checks.x86_64-linux.downstream -L --no-link
+
       # Agda's flake builds its Haskell packages with callCabal2nix, which
       # imports a Nix expression from a derivation built during evaluation.
-      # `--no-build` forbids that build on a runner's empty store, and this
-      # flake has no checks for the flag to skip, so the check may build.
+      # `--no-build` forbids that build on a runner's empty store, so the
+      # check may build; the one check it builds, the downstream check, the
+      # step above has built already.
       - name: Validate flake
         run: nix flake check
 
