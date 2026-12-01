@@ -697,7 +697,7 @@ Deprecate a public definition as follows:
 1.  **Add the new form**.  The new definition lives alongside the old one.
 2.  **Mark the old form**.  Add a `{-# WARNING_ON_USAGE old-name "Use new-name instead." #-}` pragma.
 3.  **Announce in CHANGELOG.md**.  Under `### Deprecated` for the in-progress `[Unreleased]` section.
-4.  **Remove after at least one minor version**.  If the deprecation landed in 3.1, the removal can happen no earlier than 3.2.
+4.  **Remove after at least one minor version**.  If the deprecation landed in 3.1, the removal can happen no earlier than 3.2.  This is a deliberate departure from Semantic Versioning, under which a removal waits for the next major version (decided 2026-12-01, after the release of 3.0.0).
 
 ### What counts as "breaking"
 
