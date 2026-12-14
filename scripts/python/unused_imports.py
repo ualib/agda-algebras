@@ -68,8 +68,11 @@ statements sharing a line with another are left for manual handling.  Because th
 analysis is textual, **always re-type-check after ``--fix``** — a name resolved
 only by instance search or used only inside a pragma can be a false positive.
 
-Exit status is ``1`` when anything is flagged (so CI can gate on it) and ``0``
-otherwise; pass ``--exit-zero`` to always exit ``0``.
+Exit status is ``2`` when a file could not be read (under ``--fix``, before
+anything is written), or under ``--fix`` written, since the scan or the fix is
+then incomplete; otherwise ``1`` when anything is flagged (so CI can gate on
+it) and ``0`` when nothing is.  ``--exit-zero`` turns the ``1`` into ``0``,
+never the ``2``.
 
 Style note
 ----------
@@ -603,7 +606,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--show-open-ended", action="store_true",
                         help="also list whole-module opens that cannot be analyzed")
     parser.add_argument("--exit-zero", action="store_true",
-                        help="always exit 0 (do not signal findings via exit status)")
+                        help="exit 0 even when findings are flagged "
+                             "(a file that cannot be read still exits 2)")
     parser.add_argument("--no-tables", action="store_true",
                         help="suppress the summary tables")
     parser.add_argument("--top", type=int, default=20, metavar="N",
@@ -628,23 +632,38 @@ def main(argv: list[str]) -> int:
 
     if args.json:
         print(json.dumps([f.to_dict() for f in findings], ensure_ascii=False, indent=2))
+        # The JSON is the findings alone; a file it could not read goes to stderr.
+        for path, err in errors:
+            print(f"!! {path}: {err}", file=sys.stderr)
     else:
         render_report(reports, errors, summary_only=args.summary,
                       show_open_ended=args.show_open_ended,
                       tables=not args.no_tables, top=args.top)
 
+    # An unread file makes the scan incomplete, which no flag may report as clean.
+    if errors:
+        return 2
     return 0 if (args.exit_zero or not findings) else 1
 
 
 def run_fix(files: list[Path]) -> int:
     """Apply ``--fix``: read each file, delete its unused imports, write it back.
-    The corpus is read up front so that the ``syntax`` notations are known: without
-    them a name used only through its notation would be deleted as unused."""
+    The files are read up front so that their ``syntax`` notations are known:
+    without them a name used only through its notation would be deleted as
+    unused.  So when any file cannot be read, nothing is written: the missing
+    file may be the one that declares a notation another file uses.  Only the
+    files given are read; a notation declared elsewhere is recognized by the
+    ``Foo[`` shape alone, which is one more reason to re-type-check."""
     sources, read_errors = read_all(files)
+    if read_errors:
+        for path, err in read_errors:
+            print(f"!! {path}: {err}", file=sys.stderr)
+        print(f"\nNo file written: {len(read_errors)} file(s) could not be read, and a "
+              "fix needs every file's notations.", file=sys.stderr)
+        return 2
     notations = harvest_syntax_notations(sources)
-    for path, err in read_errors:
-        print(f"!! {path}: {err}", file=sys.stderr)
     changed = total_names = total_statements = 0
+    failed = 0
     manual: list[str] = []
     for path, text in sources:
         result = fix_file(path, text, notations)
@@ -654,6 +673,7 @@ def run_fix(files: list[Path]) -> int:
         write = write_text(path, result.new_text)
         if write.is_err:
             print(f"!! {path}: {write.unwrap_err()}", file=sys.stderr)
+            failed += 1
             continue
         changed += 1
         total_names += result.removed_names
@@ -665,11 +685,13 @@ def run_fix(files: list[Path]) -> int:
         print(f"manual: {note}")
     print(
         f"\nApplied fixes to {changed} files: removed {total_statements} statements "
-        f"and {total_names} names; {len(manual)} finding(s) left for manual handling."
+        f"and {total_names} names; {len(manual)} finding(s) left for manual handling; "
+        f"{failed} file(s) could not be written."
     )
-    print("IMPORTANT: re-type-check now (e.g. `make check`) — textual analysis can "
+    print("IMPORTANT: re-type-check now (e.g. `make check`): textual analysis can "
           "miss names used only via instance search or inside pragmas.")
-    return 0
+    # A file left unwritten means the fix is incomplete.
+    return 2 if failed else 0
 
 
 if __name__ == "__main__":
