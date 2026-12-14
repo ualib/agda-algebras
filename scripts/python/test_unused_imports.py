@@ -8,7 +8,12 @@ of the analyzer.
 """
 from __future__ import annotations
 
+import contextlib
+import io
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -540,6 +545,78 @@ def test_summary_tables_rank_by_frequency() -> None:
 # --------------------------------------------------------------------------- #
 # Runner
 # --------------------------------------------------------------------------- #
+
+# --------------------------------------------------------------------------- #
+# The command line: an unread or unwritten file is never a clean run
+# --------------------------------------------------------------------------- #
+
+def _corpus(files: dict[str, bytes]) -> Path:
+    """A temporary directory holding the given files, for the command-line tests."""
+    d = Path(tempfile.mkdtemp(prefix="unused-imports-test-"))
+    for name, data in files.items():
+        (d / name).write_bytes(data)
+    return d
+
+
+def _main(*argv: str) -> tuple[int, str]:
+    """Run the command line; its exit status and what it wrote to stderr."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        status = ui.main(list(argv))
+    return status, err.getvalue()
+
+
+_CLEAN = block("open import M using ( b )", "foo = b").encode()
+_UNDECODABLE = b"```agda\nmodule B where\n-- \xff\xfe\n```\n"
+
+
+def test_unreadable_file_fails_the_scan() -> None:
+    d = _corpus({"G.lagda.md": _CLEAN, "B.lagda.md": _UNDECODABLE})
+    try:
+        status, err = _main("--no-tables", str(d))
+        assert status == 2 and "B.lagda.md" in err, (status, err)
+        status, _ = _main("--exit-zero", str(d))
+        assert status == 2, status        # --exit-zero never hides an incomplete scan
+        status, err = _main("--json", str(d))
+        assert status == 2 and "B.lagda.md" in err, (status, err)
+    finally:
+        shutil.rmtree(d)
+
+
+def test_clean_corpus_still_exits_zero() -> None:
+    d = _corpus({"G.lagda.md": _CLEAN})
+    try:
+        assert _main(str(d))[0] == 0
+        assert _main("--json", str(d))[0] == 0
+    finally:
+        shutil.rmtree(d)
+
+
+def test_fix_writes_nothing_when_a_file_is_unreadable() -> None:
+    # The unreadable file may declare a notation that G uses; G is left as it was.
+    fixable = block("open import M using ( a ; b )", "foo = b").encode()
+    d = _corpus({"G.lagda.md": fixable, "B.lagda.md": _UNDECODABLE})
+    try:
+        status, err = _main("--fix", str(d))
+        assert status == 2 and "No file written" in err, (status, err)
+        assert (d / "G.lagda.md").read_bytes() == fixable
+    finally:
+        shutil.rmtree(d)
+
+
+def test_fix_fails_on_unwritable_file() -> None:
+    if os.geteuid() == 0:  # root writes through a read-only mode: nothing to test
+        return
+    target = "G.lagda.md"
+    d = _corpus({target: block("open import M using ( a ; b )", "foo = b").encode()})
+    try:
+        (d / target).chmod(0o444)
+        status, err = _main("--fix", str(d))
+        assert status == 2 and target in err, (status, err)
+    finally:
+        (d / target).chmod(0o644)
+        shutil.rmtree(d)
+
 
 def _run() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
