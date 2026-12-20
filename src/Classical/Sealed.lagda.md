@@ -1,0 +1,38 @@
+---
+layout: default
+file: "src/Classical/Sealed.lagda.md"
+title: "Classical.Sealed module"
+date: "2026-12-20"
+author: "the agda-algebras development team"
+---
+
+### Sealed views of classical structures
+
+This is the [Classical.Sealed][] module of the [Agda Universal Algebra Library][].
+
+The `Classical/Sealed/` subtree houses the *sealed views* of the classical
+structures.  Each per-structure file `Classical/Sealed/X.lagda.md` takes a
+structure to the one on the same setoid whose operations are behind the seal of
+[Setoid.Algebras.Sealed][], with the structure's equations carried across, and
+proves that each sealed operation agrees with the original.  A sealed view
+satisfies the same identities as the structure it seals; what it gives up is
+evaluation through its operations, and what it gains is that Agda compares two
+spellings of a term argument by argument, without reducing either.  The reason is
+the cost of those comparisons at structures whose operations compute, which
+[ADR-002][ADR-002] records with its measurements; the sealed views are the remedy
+it adopts.
+
+There are views for groups, rings and commutative rings, the structures at which
+the cost was measured.  Lemma names carry a per-structure suffix (`-group`,
+`-ring`, `-cr`), as in [Classical.Bundles][], so that this umbrella can export
+every view without collision.
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+module Classical.Sealed where
+
+open import Classical.Sealed.CommutativeRing public
+open import Classical.Sealed.Group public
+open import Classical.Sealed.Ring public
+```

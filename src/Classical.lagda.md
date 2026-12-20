@@ -46,9 +46,14 @@ order-theoretic view of a lattice, uniqueness of inverses in a group, `0 Â· x â‰
 a ring) rather than part of the structure's definition.  Properties is sparser than
 the quintuple subtrees; it accretes per structure as concrete derived results land.
 
+A seventh, [`Classical/Sealed`][Classical.Sealed], holds the *sealed views*: the
+structure on the same setoid with its operations behind `opaque`, in which a
+development applies lemmas at a concrete structure whose operations compute,
+while it computes in the structure itself.
+
 The first axis (Signatures, Theories, Structures, Bundles, Small, plus Properties
-for derived results) is orthogonal to the second axis, which is the specific
-structure under consideration.
+for derived results and Sealed for sealed views) is orthogonal to the second axis,
+which is the specific structure under consideration.
 
 
 ### Cubical portability discipline
@@ -79,6 +84,7 @@ open import Classical.Equations        public
 open import Classical.Interpretations  public
 open import Classical.Operations       public
 open import Classical.Properties       public
+open import Classical.Sealed           public
 open import Classical.Signatures       public
 open import Classical.Small
 open import Classical.Structures       public
