@@ -10,9 +10,11 @@ author: "the agda-algebras development team"
 
 This is the [Classical.Properties.Group][] module of the [Agda Universal Algebra Library][].
 
-This module proves four identities of an arbitrary group about its left division
-`x ⁻¹ ∙ y`.  They are the equations behind the left-coset relation `x ⁻¹ ∙ y ∈ H`
-of [Classical.Structures.Group.Cosets][], whose reflexivity, symmetry, transitivity
+This module proves six identities of an arbitrary group about its left and right
+divisions, `x ⁻¹ ∙ y` and `x ∙ y ⁻¹`.  They are the equations behind the two coset
+relations of the library: the left-coset relation `x ⁻¹ ∙ y ∈ H` of
+[Classical.Structures.Group.Cosets][] and the right-coset relation `x ∙ y ⁻¹ ∈ N` of
+[Classical.Structures.Group.Congruences][], whose reflexivity, symmetry, transitivity
 and translation lemmas are proved from them.
 
 Each identity is stated with the operations of `Group-Op`{.AgdaModule}, and each
@@ -24,8 +26,10 @@ elements implicit.
 
 A name reads its identity, in the style of the standard library's
 `Algebra.Properties.Group` (`x≈y⇒x∙y⁻¹≈ε`, say), with `x\\y` for the left division
-`x ⁻¹ ∙ y`, the standard library's `_\\_`.  The identity that the standard library
-already proves keeps its name, `⁻¹-anti-homo-\\`, and is proved from its lemma.
+`x ⁻¹ ∙ y` and `x//y` for the right division `x ∙ y ⁻¹`, the standard library's
+`_\\_` and `_//_`.  The two identities that the standard library already proves
+keep its names, `⁻¹-anti-homo-\\` and `⁻¹-anti-homo-//`, and are proved from its
+lemmas.
 
 <!--
 ```agda
@@ -114,4 +118,33 @@ relation `x ∼ y` of [Classical.Structures.Group.Cosets][], which holds when
     x ⁻¹ ∙ g ⁻¹ ∙ (g ∙ y)    ≈⟨ assoc-law (x ⁻¹) (g ⁻¹) (g ∙ y) ⟩
     x ⁻¹ ∙ (g ⁻¹ ∙ (g ∙ y))  ≈⟨ ∙-cong ≈refl (\\-leftDividesʳ g y) ⟩
     x ⁻¹ ∙ y                 ∎
+```
+
+#### Right division
+
+The two identities of the right division `x ∙ y ⁻¹` are those behind the symmetry
+and transitivity of the right-coset relation of
+[Classical.Structures.Group.Congruences][], which holds when `x ∙ y ⁻¹ ∈ N`, as
+follows:
+
++  `⁻¹-anti-homo-//`{.AgdaFunction}: the inverse of `x ∙ y ⁻¹` is `y ∙ x ⁻¹`.  This
+   is the standard library's `⁻¹-anti-homo-//`, which states it with the right
+   division `_//_`, and it is proved from that lemma.
++  `x//y∙y//z≈x//z`{.AgdaFunction}: the product of `x ∙ y ⁻¹` and `y ∙ z ⁻¹` is
+   `x ∙ z ⁻¹`, since the middle `y` cancels.
+
+The right-handed form of `x≈y⇒x\\y≈ε`{.AgdaFunction} is the standard library's
+`x≈y⇒x∙y⁻¹≈ε`.
+
+```agda
+  -- The inverse of a right division is the right division the other way round.
+  ⁻¹-anti-homo-// : (x y : G) → (x ∙ y ⁻¹) ⁻¹ ≈ y ∙ x ⁻¹
+  ⁻¹-anti-homo-// x y = GroupProperties.⁻¹-anti-homo-// ⟨ 𝒢 ⟩ᵍᵖ x y
+
+  -- Consecutive right divisions compose, the middle element cancelling.
+  x//y∙y//z≈x//z : (x y z : G) → (x ∙ y ⁻¹) ∙ (y ∙ z ⁻¹) ≈ x ∙ z ⁻¹
+  x//y∙y//z≈x//z x y z = begin
+    (x ∙ y ⁻¹) ∙ (y ∙ z ⁻¹)  ≈⟨ assoc-law x (y ⁻¹) (y ∙ z ⁻¹) ⟩
+    x ∙ (y ⁻¹ ∙ (y ∙ z ⁻¹))  ≈⟨ ∙-cong ≈refl (\\-leftDividesʳ y (z ⁻¹)) ⟩
+    x ∙ z ⁻¹                 ∎
 ```

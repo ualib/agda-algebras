@@ -141,6 +141,7 @@ import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
 open import Classical.Bundles.Group                 using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Properties.Group              using  ( module Group-Arithmetic )
 open import Classical.Signatures.Group              using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
 open import Classical.Structures.Group.Basic        using  ( Group ; module Group-Op )
 open import Classical.Structures.Group.Conjugation  using  ( module Conjugate )
@@ -186,6 +187,7 @@ module GroupCongruences {α ρ : Level} (𝒢 : Group α ρ) where
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ε⁻¹≈ε ; ⁻¹-involutive ; ⁻¹-anti-homo-∙
                                        ; \\-leftDividesʳ )
   open Conjugate 𝒢                   using  ( conj-syntax ; conj-ε ; IsNormal )
+  open Group-Arithmetic 𝒢            using  ( ⁻¹-anti-homo-// ; x//y∙y//z≈x//z )
 ```
 
 #### Four facts of group arithmetic
@@ -331,11 +333,13 @@ predicate, so that the hypotheses each of its properties needs can be stated exa
   NormalRel N x y = x ∙ y ⁻¹ ∈ N
 ```
 
-For an equality-respecting subgroup `N`{.AgdaBound} — with no normality hypothesis —
+For an equality-respecting subgroup `N`{.AgdaBound} (with no normality hypothesis),
 `NormalRel N`{.AgdaFunction} is an equivalence relation that contains the setoid
 equality.  Each clause is one closure property of `N`{.AgdaBound} transported along one
 line of group arithmetic, exactly as in `Coset`{.AgdaModule} of
-[Classical.Structures.Group.Cosets][] for the left-handed relation.
+[Classical.Structures.Group.Cosets][] for the left-handed relation.  Symmetry and
+transitivity apply the identities of right division of [Classical.Properties.Group][],
+`⁻¹-anti-homo-//`{.AgdaFunction} and `x//y∙y//z≈x//z`{.AgdaFunction}.
 
 ```agda
   module SubgroupRel {ℓ : Level} (N : Pred G ℓ) (N-sg : IsSubgroup 𝒢 N) where
@@ -353,23 +357,11 @@ line of group arithmetic, exactly as in `Coset`{.AgdaModule} of
 
     -- Symmetry is closure under inverses, since (x ∙ y ⁻¹) ⁻¹ ≈ y ∙ x ⁻¹.
     ∼-sym : ∀ {x y} → x ∼ y → y ∼ x
-    ∼-sym {x} {y} x∼y = respects inv-eq (⁻¹-closed x∼y)
-      where
-      inv-eq : (x ∙ y ⁻¹) ⁻¹ ≈ y ∙ x ⁻¹
-      inv-eq = begin
-        (x ∙ y ⁻¹) ⁻¹     ≈⟨ ⁻¹-anti-homo-∙ x (y ⁻¹) ⟩
-        (y ⁻¹) ⁻¹ ∙ x ⁻¹  ≈⟨ ∙-cong (⁻¹-involutive y) ≈refl ⟩
-        y ∙ x ⁻¹          ∎
+    ∼-sym {x} {y} x∼y = respects (⁻¹-anti-homo-// x y) (⁻¹-closed x∼y)
 
     -- Transitivity is closure under products, since (x ∙ y ⁻¹) ∙ (y ∙ z ⁻¹) ≈ x ∙ z ⁻¹.
     ∼-trans : ∀ {x y z} → x ∼ y → y ∼ z → x ∼ z
-    ∼-trans {x} {y} {z} x∼y y∼z = respects prod-eq (∙-closed x∼y y∼z)
-      where
-      prod-eq : (x ∙ y ⁻¹) ∙ (y ∙ z ⁻¹) ≈ x ∙ z ⁻¹
-      prod-eq = begin
-        (x ∙ y ⁻¹) ∙ (y ∙ z ⁻¹)  ≈⟨ assoc-law x (y ⁻¹) (y ∙ z ⁻¹) ⟩
-        x ∙ (y ⁻¹ ∙ (y ∙ z ⁻¹))  ≈⟨ ∙-cong ≈refl (\\-leftDividesʳ y (z ⁻¹)) ⟩
-        x ∙ z ⁻¹                 ∎
+    ∼-trans {x} {y} {z} x∼y y∼z = respects (x//y∙y//z≈x//z x y z) (∙-closed x∼y y∼z)
 
     ∼-isEquivalence : IsEquivalence _∼_
     ∼-isEquivalence = record { refl = ∼-refl ; sym = ∼-sym ; trans = ∼-trans }
