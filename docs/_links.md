@@ -158,6 +158,7 @@
 [Classical.Interpretations.Maltsev]: /Classical/Interpretations/Maltsev/
 [Classical.Operations]: /Classical/Operations/
 [Classical.Properties]: /Classical/Properties/
+[Classical.Properties.Group]: /Classical/Properties/Group/
 [Classical.Properties.Lattice]: /Classical/Properties/Lattice/
 [Classical.Signatures]: /Classical/Signatures/
 [Classical.Signatures.Finite]: /Classical/Signatures/Finite/
@@ -510,6 +511,7 @@
 [Classical/Interpretations/Maltsev.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Interpretations/Maltsev.lagda.md
 [Classical/Operations.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Operations.lagda.md
 [Classical/Properties.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties.lagda.md
+[Classical/Properties/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties/Group.lagda.md
 [Classical/Properties/Lattice.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties/Lattice.lagda.md
 [Classical/Signatures.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures.lagda.md
 [Classical/Signatures/Finite.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures/Finite.lagda.md

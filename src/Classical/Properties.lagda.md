@@ -20,9 +20,10 @@ proves further facts about a parameterized `(𝑿 : X α ρ)`.
 The inaugural inhabitant is `Classical.Properties.Lattice`, which proves the
 order-theoretic view of a lattice.  (The semidistributive laws and Whitman's
 condition, the conditions that characterize the finite sublattices of free
-lattices, continue in the library ualib/agda-lattices.)  Future
-inhabitants include, for example, uniqueness of inverses in Group and
-`0 · x ≈ 0` in Ring.
+lattices, continue in the library ualib/agda-lattices.)  The second is
+`Classical.Properties.Group`, which proves the identities of left and right
+division behind the coset relations of a group.  Future inhabitants include,
+for example, uniqueness of inverses in Group and `0 · x ≈ 0` in Ring.
 
 This file is the umbrella for the subtree.
 
@@ -31,5 +32,6 @@ This file is the umbrella for the subtree.
 
 module Classical.Properties where
 
+open import Classical.Properties.Group    public
 open import Classical.Properties.Lattice  public
 ```
