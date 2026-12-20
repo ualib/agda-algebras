@@ -185,9 +185,9 @@ module GroupCongruences {α ρ : Level} (𝒢 : Group α ρ) where
   open Group-Op 𝒢               using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; assoc-law
                                        ; idˡ-law ; idʳ-law ; invˡ-law ; invʳ-law )
   open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ε⁻¹≈ε ; ⁻¹-involutive ; ⁻¹-anti-homo-∙
-                                       ; \\-leftDividesʳ )
+                                       ; ⁻¹-anti-homo-// ; \\-leftDividesʳ )
   open Conjugate 𝒢                   using  ( conj-syntax ; conj-ε ; IsNormal )
-  open Group-Arithmetic 𝒢            using  ( ⁻¹-anti-homo-// ; x//y∙y//z≈x//z )
+  open Group-Arithmetic 𝒢            using  ( x//y∙y//z≈x//z )
 ```
 
 #### Four facts of group arithmetic
@@ -337,9 +337,10 @@ For an equality-respecting subgroup `N`{.AgdaBound} (with no normality hypothesi
 `NormalRel N`{.AgdaFunction} is an equivalence relation that contains the setoid
 equality.  Each clause is one closure property of `N`{.AgdaBound} transported along one
 line of group arithmetic, exactly as in `Coset`{.AgdaModule} of
-[Classical.Structures.Group.Cosets][] for the left-handed relation.  Symmetry and
-transitivity apply the identities of right division of [Classical.Structures.Group.Arithmetic][],
-`⁻¹-anti-homo-//`{.AgdaFunction} and `x//y∙y//z≈x//z`{.AgdaFunction}.
+[Classical.Structures.Group.Cosets][] for the left-handed relation.  Symmetry
+applies the standard library's `⁻¹-anti-homo-//`{.AgdaFunction}, and transitivity
+the identity `x//y∙y//z≈x//z`{.AgdaFunction} of
+[Classical.Structures.Group.Arithmetic][].
 
 ```agda
   module SubgroupRel {ℓ : Level} (N : Pred G ℓ) (N-sg : IsSubgroup 𝒢 N) where

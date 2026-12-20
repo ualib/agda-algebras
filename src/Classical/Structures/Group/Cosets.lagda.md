@@ -27,15 +27,18 @@ coset equality (`≈⇒∼`{.AgdaFunction}, well-definedness of the quotient map
 left translation by any group element preserves the coset equality
 (`∼-congˡ`{.AgdaFunction}, which will be the congruence proof of the action).
 
-Each lemma is proved from an identity of an arbitrary group, applied to its
-elements; the identities are exported by [Classical.Structures.Group.Arithmetic][], where every
-element is explicit.  The lemmas here leave their elements implicit, to be read off
-the memberships they are given.  At a group whose operations compute, Agda may fail
-to recover them, and then they have to be given, as in `∼-sym {x} {y}`; the closure
-lemma `V-expa`{.AgdaFunction} of [Setoid.Varieties.Closure][] met the same
-difficulty with its class, and has the explicit variant `V-expa′`{.AgdaFunction}
-beside it.  A use that needs only the identity behind a lemma can apply the
-identity from [Classical.Structures.Group.Arithmetic][] instead.
+Of these lemmas, `∼-trans`{.AgdaFunction}, `≈⇒∼`{.AgdaFunction} and
+`∼-congˡ`{.AgdaFunction} are each proved from an identity of an arbitrary group
+applied to its elements, from [Classical.Structures.Group.Arithmetic][], where every
+element is explicit; `∼-sym`{.AgdaFunction} is proved from the standard library's
+`⁻¹-anti-homo-\\`{.AgdaFunction}, whose elements are explicit too, and
+`∼-refl`{.AgdaFunction} from the group law `invˡ-law`{.AgdaFunction}.  The lemmas
+here leave their elements implicit (`∼-congˡ`{.AgdaFunction} takes `g`), to be read
+off their arguments.  At a group whose operations compute, Agda may fail to recover
+them, and then they have to be given, as in `∼-sym {x} {y}`; the closure lemma
+`V-expa`{.AgdaFunction} of [Setoid.Varieties.Closure][] met the same difficulty
+with its class, and has the explicit variant `V-expa′`{.AgdaFunction} beside it.  A
+use that needs only the identity behind a lemma can apply the identity instead.
 
 <!--
 ```agda
@@ -52,8 +55,11 @@ open import Relation.Binary  using ( Setoid ; IsEquivalence )
 open import Relation.Nullary using ( Dec )
 open import Relation.Unary   using ( Pred ; _∈_ )
 
+import Algebra.Properties.Group as GroupProperties
+
 -- Imports from the Agda Universal Algebra Library ------------------------------
 open import Overture.Relations                     using ( Equivalence )
+open import Classical.Bundles.Group                using ( ⟨_⟩ᵍᵖ )
 open import Classical.Structures.Group.Arithmetic  using ( module Group-Arithmetic )
 open import Classical.Structures.Group.Basic       using ( Group ; module Group-Op )
 open import Classical.Structures.Group.Subgroups   using ( IsSubgroup )
@@ -75,8 +81,8 @@ module Coset {α ρ : Level} (𝒢 : Group α ρ) {ℓ : Level}
 
   open Setoid 𝔻[ 𝑮 ]            using ( _≈_ ) renaming ( sym to ≈sym )
   open Group-Op 𝒢               using  ( _∙_ ; _⁻¹ ; invˡ-law )
-  open Group-Arithmetic 𝒢       using  ( ⁻¹-anti-homo-\\ ; x\\y∙y\\z≈x\\z
-                                       ; x≈y⇒x\\y≈ε ; gx\\gy≈x\\y )
+  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ⁻¹-anti-homo-\\ )
+  open Group-Arithmetic 𝒢       using  ( x\\y∙y\\z≈x\\z ; x≈y⇒x\\y≈ε ; gx\\gy≈x\\y )
   open IsSubgroup H-isSubgroup  using  ( respects ; ∙-closed ; ε-closed ; ⁻¹-closed )
 
   infix 4 _∼_
@@ -90,7 +96,7 @@ module Coset {α ρ : Level} (𝒢 : Group α ρ) {ℓ : Level}
 
 +  Reflexivity is `ε ∈ H` transported along `x ⁻¹ ∙ x ≈ ε`.
 +  Symmetry is closure of `H` under inverses, since `(x ⁻¹ ∙ y) ⁻¹ ≈ y ⁻¹ ∙ x`
-   (`⁻¹-anti-homo-\\`{.AgdaFunction}).
+   (the standard library's `⁻¹-anti-homo-\\`{.AgdaFunction}).
 +  Transitivity is closure under products, since `(x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z) ≈ x ⁻¹ ∙ z`
    (`x\\y∙y\\z≈x\\z`{.AgdaFunction}).
 
