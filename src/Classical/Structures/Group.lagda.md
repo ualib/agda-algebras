@@ -28,8 +28,8 @@ of more use than a list.
    +  [Classical.Structures.Group.Basic][]:
       `Group`{.AgdaFunction} and the named accessors;
    +  [Classical.Structures.Group.Arithmetic][]:
-      identities of left and right division in an arbitrary group, with
-      their elements explicit;
+      three identities and one implication of left and right division in an
+      arbitrary group, with their elements explicit;
    +  [Classical.Structures.Group.AbelianGroup][]: commutative groups.
 
 +  **Subgroups**.

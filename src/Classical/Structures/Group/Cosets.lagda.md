@@ -32,9 +32,9 @@ Of these lemmas, `∼-trans`{.AgdaFunction}, `≈⇒∼`{.AgdaFunction} and
 applied to its elements, from [Classical.Structures.Group.Arithmetic][], where every
 element is explicit; `∼-sym`{.AgdaFunction} is proved from the standard library's
 `⁻¹-anti-homo-\\`{.AgdaFunction}, whose elements are explicit too, and
-`∼-refl`{.AgdaFunction} from the group law `invˡ-law`{.AgdaFunction}.  The lemmas
-here leave their elements implicit (`∼-congˡ`{.AgdaFunction} takes `g`), to be read
-off their arguments.  At a group whose operations compute, Agda may fail to recover
+`∼-refl`{.AgdaFunction} from the group law `invˡ-law`{.AgdaFunction}.  These five
+leave their elements implicit (`∼-congˡ`{.AgdaFunction} takes `g`), for Agda to
+infer.  At a group whose operations compute, Agda may fail to recover
 them, and then they have to be given, as in `∼-sym {x} {y}`; the closure lemma
 `V-expa`{.AgdaFunction} of [Setoid.Varieties.Closure][] met the same difficulty
 with its class, and has the explicit variant `V-expa′`{.AgdaFunction} beside it.  A
