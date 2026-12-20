@@ -609,6 +609,16 @@ proof = begin
 
 `RingSolver` and similar domain-specific solvers are fine — they produce legible proof terms.  General-purpose tactics that produce `solve`-typed proof terms are not.
 
+### Comparisons at a concrete structure
+
+When Agda checks that a term has the type it is given, it compares two spellings of the same element, and at an arbitrary structure that costs nothing.  At a concrete structure whose operations compute (a group of permutations, a group given by its table, a product or wreath product of such groups, the integers under multiplication), two spellings of one product are compared by reducing both, and the time grows exponentially with the number of factors: 0.9 s at eight factors of the standard library's permutations, 4 s at six factors of A₅, and out of a 4 GB heap at eight.  Three rules keep it harmless, as follows:
+
++  **State lemmas for an arbitrary structure**.  A lemma about groups is stated and proved for an arbitrary group, `(𝒢 : Group α ρ)`, and applied at a concrete one with its elements given.
++  **Apply lemmas in the sealed view**.  A module that applies lemmas at a concrete group works in its sealed view `Sealedᵍᵖ 𝒢` (`Classical.Sealed.Group`; `Sealedʳᵍ` and `Sealedᶜʳᵍ` for rings), whose operations do not unfold, so that every such comparison is argument by argument (under 10 ms at every structure measured).  It computes (by `refl`, by a decision procedure) in `𝒢` itself, and moves subgroups and the operations across with the lemmas of `Classical.Sealed.Group`.
++  **Otherwise, one spelling on both sides**.  A module that does not seal writes a statement that meets a term or another module's lemma with the names the other side uses: `Group-Op`'s own names (`open Group-Op using () renaming ( _∙_ to mul )`, then `mul 𝒢`), or the module's own definitions on both sides.  Or it leaves the element to Agda (`_ , p`).  Names opened at an argument (`open Group-Op 𝒢`) are copies, which Agda keeps in a type and replaces by the original in a term, so a statement written with them never matches syntactically.
+
+[ADR-002](adr/002-classical-layer-design.md) section 1 has the cause and the measurements, and `make probes` measures them again (`probes/README.md`).
+
 ---
 
 ## Comments and documentation

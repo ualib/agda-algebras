@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
++  **Sealed views, and the conversion-cost probes** (M1-24, #654).  `Setoid.Algebras.Sealed` defines the sealed view `Sealed 𝑨` of an algebra: the same domain, with the interpretation of every symbol behind `opaque`, isomorphic to `𝑨` by the identity (`Sealed-≅`) and satisfying the same identities (`sealed-⊧`, `unsealed-⊧`).  `Classical.Sealed` gives the sealed views of groups, rings and commutative rings (`Sealedᵍᵖ`, `Sealedʳᵍ`, `Sealedᶜʳᵍ`), with lemmas that each sealed operation agrees with the original and that a subgroup of a group is a subgroup of its sealed view and back.  At a concrete group whose operations compute, comparing two spellings of a product takes time exponential in the number of factors (seconds at six factors of A₅); in the sealed view it takes under 10 ms.  The style guide's "Comparisons at a concrete structure" gives the rule, ADR-002 §1 (amendment v2.3) the cause, and `make probes` checks the probes of `probes/` and prints their times.
+
 ---
 
 ## [3.0.0] - 2026-12-01
