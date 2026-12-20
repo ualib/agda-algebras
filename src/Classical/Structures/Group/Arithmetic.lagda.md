@@ -8,44 +8,46 @@ author: "the agda-algebras development team"
 
 ### Identities of groups
 
-This is the [Classical.Structures.Group.Arithmetic][] module of the [Agda Universal Algebra Library][].
+This is the [Classical.Structures.Group.Arithmetic][] module of the
+[Agda Universal Algebra Library][].
 
 This module proves three identities of an arbitrary group, and one implication,
-about its left and right divisions, `x ⁻¹ ∙ y` and `x ∙ y ⁻¹`.  With two lemmas of
-the standard library, they are the equations behind the two coset relations of the
-library, as follows:
+about its left and right divisions, `x ⁻¹ ∙ y` and `x ∙ y ⁻¹`.  Along with two
+lemmas of the standard library, they are the equations underlying the left- and
+right-coset relations of the library.
 
-+  the left-coset relation `x ⁻¹ ∙ y ∈ H` of [Classical.Structures.Group.Cosets][]:
-   its transitivity, its refinement of the setoid equality and its preservation by
-   left translation are proved from `x\\y∙y\\z≈x\\z`{.AgdaFunction},
-   `x≈y⇒x\\y≈ε`{.AgdaFunction} and `gx\\gy≈x\\y`{.AgdaFunction}, and its symmetry
-   from the standard library's `⁻¹-anti-homo-\\`;
-+  the right-coset relation `x ∙ y ⁻¹ ∈ N` of
-   [Classical.Structures.Group.Congruences][]: its transitivity is proved from
-   `x//y∙y//z≈x//z`{.AgdaFunction}, and its symmetry from the standard library's
-   `⁻¹-anti-homo-//`.
++ **Left-coset relation** `x ⁻¹ ∙ y ∈ H` of [Classical.Structures.Group.Cosets][]:
+  its transitivity, its refinement of the setoid equality and its preservation by
+  left translation are proved from `x\\y∙y\\z≈x\\z`{.AgdaFunction},
+  `x≈y⇒x\\y≈ε`{.AgdaFunction} and `gx\\gy≈x\\y`{.AgdaFunction}, and its symmetry
+  from the standard library's `⁻¹-anti-homo-\\`;
++ **Right-coset relation** `x ∙ y ⁻¹ ∈ N` of
+  [Classical.Structures.Group.Congruences][]: its transitivity is proved from
+  `x//y∙y//z≈x//z`{.AgdaFunction}, and its symmetry from the standard library's
+  `⁻¹-anti-homo-//`.
 
 The reflexivity of each relation is a group law of
 [Classical.Structures.Group.Basic][] (`invˡ-law`{.AgdaFunction} for the left-coset
 relation, `invʳ-law`{.AgdaFunction} for the right).
 
-Each of the four is stated with the operations of `Group-Op`{.AgdaModule}, and each
-takes its elements explicitly, in the order its statement reads them.  So a module that works
-with coset memberships can apply one to named elements, and Agda never has to
-recover the elements from a membership proof, which at a group whose operations
-compute it may fail to do.  The coset lemmas themselves leave their elements
-implicit.  So does the symmetry `sym` of the setoid equality, through which
-`x≈y⇒x\\y≈ε`{.AgdaFunction} and `gx\\gy≈x\\y`{.AgdaFunction} serve the coset
-lemmas, the other way round: at such a group Agda cannot read its elements off the
-equation either, and they have to be given, as in
-`sym {x = (g ∙ x) ⁻¹ ∙ (g ∙ y)} {y = x ⁻¹ ∙ y} (gx\\gy≈x\\y g x y)`.
+Each of the four is stated with the operations of `Group-Op`{.AgdaModule}, and
+each takes its elements explicitly, in the order its statement reads them.  So a
+module that works with coset memberships can apply one to named elements, and Agda
+never has to recover the elements from a membership proof (which, at a group whose
+operations compute, it may fail to do).
+
+The coset lemmas themselves leave their elements implicit.  So does the symmetry
+`sym` of the setoid equality, through which `x≈y⇒x\\y≈ε`{.AgdaFunction} and
+`gx\\gy≈x\\y`{.AgdaFunction} serve the coset lemmas, the other way round: at such
+a group Agda cannot read its elements off the equation either, and they have to be
+given, as in `sym {x = (g ∙ x) ⁻¹ ∙ (g ∙ y)} {y = x ⁻¹ ∙ y} (gx\\gy≈x\\y g x y)`.
 
 A name reads its statement, in the style of the standard library's
 `Algebra.Properties.Group` (`x≈y⇒x∙y⁻¹≈ε`, say), with `x\\y` for the left division
 `x ⁻¹ ∙ y` and `x//y` for the right division `x ∙ y ⁻¹`, the standard library's
 `_\\_` and `_//_`.  The standard library proves the inverse of each division,
-`⁻¹-anti-homo-\\` and `⁻¹-anti-homo-//`, with its elements explicit, so this module
-does not restate them: a module applies them at the bundle view, as in
+`⁻¹-anti-homo-\\` and `⁻¹-anti-homo-//`, with its elements explicit, so this
+module does not restate them: a module applies them at the bundle view, as in
 `GroupProperties.⁻¹-anti-homo-\\ ⟨ 𝒢 ⟩ᵍᵖ x y`.
 
 <!--
@@ -99,7 +101,7 @@ relation `x ∼ y` of [Classical.Structures.Group.Cosets][], which holds when
 `x ⁻¹ ∙ y ∈ H` for a subgroup `H`, as follows:
 
 +  `x\\y∙y\\z≈x\\z`{.AgdaFunction}: the product of `x ⁻¹ ∙ y` and `y ⁻¹ ∙ z` is
-   `x ⁻¹ ∙ z`, since the middle `y` cancels; so the relation is transitive.
+   `x ⁻¹ ∙ z`, so the relation is transitive.
 +  `x≈y⇒x\\y≈ε`{.AgdaFunction}: equal elements have the identity as their left
    division, so equal elements are related, since `ε ∈ H`.  It is the left-handed
    form of the standard library's `x≈y⇒x∙y⁻¹≈ε`.
