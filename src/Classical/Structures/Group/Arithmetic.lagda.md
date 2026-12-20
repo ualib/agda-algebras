@@ -1,14 +1,14 @@
 ---
 layout: default
-file: "src/Classical/Properties/Group.lagda.md"
-title: "Classical.Properties.Group module"
+file: "src/Classical/Structures/Group/Arithmetic.lagda.md"
+title: "Classical.Structures.Group.Arithmetic module"
 date: "2026-12-20"
 author: "the agda-algebras development team"
 ---
 
 ### Identities of groups
 
-This is the [Classical.Properties.Group][] module of the [Agda Universal Algebra Library][].
+This is the [Classical.Structures.Group.Arithmetic][] module of the [Agda Universal Algebra Library][].
 
 This module proves six identities of an arbitrary group about its left and right
 divisions, `x ⁻¹ ∙ y` and `x ∙ y ⁻¹`.  They are the equations behind the two coset
@@ -35,7 +35,7 @@ lemmas.
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
 
-module Classical.Properties.Group where
+module Classical.Structures.Group.Arithmetic where
 
 -- Imports from the Agda Standard Library ---------------------------------------
 open import Data.Product     using ( proj₁ )

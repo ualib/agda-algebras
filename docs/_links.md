@@ -158,7 +158,6 @@
 [Classical.Interpretations.Maltsev]: /Classical/Interpretations/Maltsev/
 [Classical.Operations]: /Classical/Operations/
 [Classical.Properties]: /Classical/Properties/
-[Classical.Properties.Group]: /Classical/Properties/Group/
 [Classical.Properties.Lattice]: /Classical/Properties/Lattice/
 [Classical.Signatures]: /Classical/Signatures/
 [Classical.Signatures.Finite]: /Classical/Signatures/Finite/
@@ -187,6 +186,7 @@
 [Classical.Structures.CommutativeSemigroup]: /Classical/Structures/CommutativeSemigroup/
 [Classical.Structures.Group]: /Classical/Structures/Group/
 [Classical.Structures.Group.AbelianGroup]: /Classical/Structures/Group/AbelianGroup/
+[Classical.Structures.Group.Arithmetic]: /Classical/Structures/Group/Arithmetic/
 [Classical.Structures.Group.Basic]: /Classical/Structures/Group/Basic/
 [Classical.Structures.Group.Centralizer]: /Classical/Structures/Group/Centralizer/
 [Classical.Structures.Group.Commutator]: /Classical/Structures/Group/Commutator/
@@ -511,7 +511,6 @@
 [Classical/Interpretations/Maltsev.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Interpretations/Maltsev.lagda.md
 [Classical/Operations.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Operations.lagda.md
 [Classical/Properties.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties.lagda.md
-[Classical/Properties/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties/Group.lagda.md
 [Classical/Properties/Lattice.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties/Lattice.lagda.md
 [Classical/Signatures.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures.lagda.md
 [Classical/Signatures/Finite.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures/Finite.lagda.md
@@ -540,6 +539,7 @@
 [Classical/Structures/CommutativeSemigroup.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/CommutativeSemigroup.lagda.md
 [Classical/Structures/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group.lagda.md
 [Classical/Structures/Group/AbelianGroup.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/AbelianGroup.lagda.md
+[Classical/Structures/Group/Arithmetic.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Arithmetic.lagda.md
 [Classical/Structures/Group/Basic.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Basic.lagda.md
 [Classical/Structures/Group/Centralizer.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Centralizer.lagda.md
 [Classical/Structures/Group/Commutator.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Commutator.lagda.md

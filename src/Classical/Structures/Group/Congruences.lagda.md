@@ -141,8 +141,8 @@ import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
 open import Classical.Bundles.Group                 using  ( ⟨_⟩ᵍᵖ )
-open import Classical.Properties.Group              using  ( module Group-Arithmetic )
 open import Classical.Signatures.Group              using  ( ∙-Op ; ε-Op ; ⁻¹-Op )
+open import Classical.Structures.Group.Arithmetic   using  ( module Group-Arithmetic )
 open import Classical.Structures.Group.Basic        using  ( Group ; module Group-Op )
 open import Classical.Structures.Group.Conjugation  using  ( module Conjugate )
 open import Classical.Structures.Group.Cosets       using  ( module Coset )
@@ -338,7 +338,7 @@ For an equality-respecting subgroup `N`{.AgdaBound} (with no normality hypothesi
 equality.  Each clause is one closure property of `N`{.AgdaBound} transported along one
 line of group arithmetic, exactly as in `Coset`{.AgdaModule} of
 [Classical.Structures.Group.Cosets][] for the left-handed relation.  Symmetry and
-transitivity apply the identities of right division of [Classical.Properties.Group][],
+transitivity apply the identities of right division of [Classical.Structures.Group.Arithmetic][],
 `⁻¹-anti-homo-//`{.AgdaFunction} and `x//y∙y//z≈x//z`{.AgdaFunction}.
 
 ```agda

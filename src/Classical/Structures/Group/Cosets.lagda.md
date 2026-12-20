@@ -28,14 +28,14 @@ left translation by any group element preserves the coset equality
 (`∼-congˡ`{.AgdaFunction}, which will be the congruence proof of the action).
 
 Each lemma is proved from an identity of an arbitrary group, applied to its
-elements; the identities are exported by [Classical.Properties.Group][], where every
+elements; the identities are exported by [Classical.Structures.Group.Arithmetic][], where every
 element is explicit.  The lemmas here leave their elements implicit, to be read off
 the memberships they are given.  At a group whose operations compute, Agda may fail
 to recover them, and then they have to be given, as in `∼-sym {x} {y}`; the closure
 lemma `V-expa`{.AgdaFunction} of [Setoid.Varieties.Closure][] met the same
 difficulty with its class, and has the explicit variant `V-expa′`{.AgdaFunction}
 beside it.  A use that needs only the identity behind a lemma can apply the
-identity from [Classical.Properties.Group][] instead.
+identity from [Classical.Structures.Group.Arithmetic][] instead.
 
 <!--
 ```agda
@@ -53,12 +53,12 @@ open import Relation.Nullary using ( Dec )
 open import Relation.Unary   using ( Pred ; _∈_ )
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture.Relations                    using ( Equivalence )
-open import Classical.Properties.Group            using ( module Group-Arithmetic )
-open import Classical.Structures.Group.Basic      using ( Group ; module Group-Op )
-open import Classical.Structures.Group.Subgroups  using ( IsSubgroup )
-open import Setoid.Algebras.Basic                 using ( 𝕌[_] ; 𝔻[_] )
-open import Setoid.Relations.Quotients            using ( _/_ )
+open import Overture.Relations                     using ( Equivalence )
+open import Classical.Structures.Group.Arithmetic  using ( module Group-Arithmetic )
+open import Classical.Structures.Group.Basic       using ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups   using ( IsSubgroup )
+open import Setoid.Algebras.Basic                  using ( 𝕌[_] ; 𝔻[_] )
+open import Setoid.Relations.Quotients             using ( _/_ )
 ```
 -->
 
