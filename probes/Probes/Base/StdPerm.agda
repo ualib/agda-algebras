@@ -13,6 +13,7 @@ open import Data.Fin.Permutation         using  ( Permutation′ ; _⟨$⟩ʳ_ ;
                                          renaming ( id to idₚ )
 open import Data.Fin.Patterns            using  ( 0F ; 1F )
 open import Data.Nat.Base                using  ( ℕ )
+open import Data.Product.Base            using  ( proj₁ ; proj₂ )
 open import Function.Base                using  ( const )
 open import Level                        using  ( 0ℓ )
 open import Relation.Binary.Bundles      using  ( Setoid )
@@ -42,6 +43,14 @@ sym-group n = setoidEqsToGroup (perms n) _∘ₚ_ idₚ flip
                           (trans (cong (x ⟨$⟩ˡ_) (sym (p (y ⟨$⟩ˡ i)))) (inverseˡ x)))
   (λ a b c i → refl) (λ a i → refl) (λ a i → refl)
   (λ a i → inverseʳ a) (λ a i → inverseˡ a)
+
+-- The same group behind a definition by copatterns: its two components are
+-- those of `sym-group`, so it computes as `sym-group` does, but a reduction
+-- that meets `sym-groupᶜ n` leaves the name in place until a component is
+-- taken.
+sym-groupᶜ : (n : ℕ) → Group 0ℓ 0ℓ
+proj₁ (sym-groupᶜ n) = proj₁ (sym-group n)
+proj₂ (sym-groupᶜ n) = proj₂ (sym-group n)
 
 -- The same carrier and operations, as a bundle of the standard library.
 native : (n : ℕ) → StdGroup 0ℓ 0ℓ

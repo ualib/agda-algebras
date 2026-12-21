@@ -1,16 +1,19 @@
 {-# OPTIONS --without-K --exact-split --safe #-}
 
--- Where the cost of two openings comes from, at the permutations of the
--- standard library.  Each family changes one thing against
--- Probes.ConcreteGroups.SymN: the bundle's product written as the encoding
--- unfolds it (`pair x y 0F ∘ₚ pair x y 1F`), read off one tuple, with the
--- tuple in the first factor's place only or in the second's only, or with a
--- closure over both factors in the second place and no tuple (`x ∘ₚ const y
--- x`); the bundle view of the group; Group-Op at the library's group from
--- the bundle, at the group built from named proofs, and at a group built by
--- setoidEqsToGroup from operations that are module parameters; and one
--- field of the product at a time (its images, whose head is the last
--- factor, and its preimages, whose head is the first).
+-- Where the exponential growth of two openings comes from, at the
+-- permutations of the standard library.  Each family changes one thing
+-- against Probes.ConcreteGroups.SymN: the bundle's product written as the
+-- encoding unfolds it (`pair x y 0F ∘ₚ pair x y 1F`), read off one tuple,
+-- with the tuple in the first factor's place only or in the second's only,
+-- or with a closure over both factors in the second place and no tuple
+-- (`x ∘ₚ const y x`), each at six to twelve factors; the bundle view of the
+-- group; Group-Op at the library's group from the bundle, at the group built
+-- from named proofs, and at a group built by setoidEqsToGroup from
+-- operations that are module parameters; and one field of the product at a
+-- time (its images, whose head is the last factor, and its preimages, whose
+-- head is the first).  At eight factors the bundles' rows are tens of
+-- milliseconds, where garbage collection alone moves a row; at ten and
+-- twelve the difference between the places is plain.
 
 module Probes.Placement where
 
@@ -44,6 +47,16 @@ module Pair {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p
 
+  -- 10 factors, through a bundle whose product is pair x y 0F ∘ₚ pair x y 1F.
+  probe₁₀ : (a b c d e f g h i j : C) → ((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j ∈ K
+    → ((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j ∈ K
+  probe₁₀ a b c d e f g h i j p = p
+
+  -- 12 factors, through a bundle whose product is pair x y 0F ∘ₚ pair x y 1F.
+  probe₁₂ : (a b c d e f g h i j k l : C) → ((((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j) O₁.∙ k) O₁.∙ l ∈ K
+    → ((((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j) O₂.∙ k) O₂.∙ l ∈ K
+  probe₁₂ a b c d e f g h i j k l p = p
+
 -- Through a bundle whose product reads its arguments off one tuple.
 module Tuple {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   private C = Permutation′ n
@@ -59,6 +72,16 @@ module Tuple {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   probe₈ : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p
+
+  -- 10 factors, through a bundle whose product reads its arguments off one tuple.
+  probe₁₀ : (a b c d e f g h i j : C) → ((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j ∈ K
+    → ((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j ∈ K
+  probe₁₀ a b c d e f g h i j p = p
+
+  -- 12 factors, through a bundle whose product reads its arguments off one tuple.
+  probe₁₂ : (a b c d e f g h i j k l : C) → ((((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j) O₁.∙ k) O₁.∙ l ∈ K
+    → ((((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j) O₂.∙ k) O₂.∙ l ∈ K
+  probe₁₂ a b c d e f g h i j k l p = p
 
 -- Through a bundle with the tuple in the first factor's place only.
 module First {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
@@ -76,6 +99,16 @@ module First {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p
 
+  -- 10 factors, through a bundle with the tuple in the first factor's place only.
+  probe₁₀ : (a b c d e f g h i j : C) → ((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j ∈ K
+    → ((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j ∈ K
+  probe₁₀ a b c d e f g h i j p = p
+
+  -- 12 factors, through a bundle with the tuple in the first factor's place only.
+  probe₁₂ : (a b c d e f g h i j k l : C) → ((((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j) O₁.∙ k) O₁.∙ l ∈ K
+    → ((((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j) O₂.∙ k) O₂.∙ l ∈ K
+  probe₁₂ a b c d e f g h i j k l p = p
+
 -- Through a bundle with the tuple in the second factor's place only.
 module Second {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   private C = Permutation′ n
@@ -92,6 +125,16 @@ module Second {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p
 
+  -- 10 factors, through a bundle with the tuple in the second factor's place only.
+  probe₁₀ : (a b c d e f g h i j : C) → ((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j ∈ K
+    → ((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j ∈ K
+  probe₁₀ a b c d e f g h i j p = p
+
+  -- 12 factors, through a bundle with the tuple in the second factor's place only.
+  probe₁₂ : (a b c d e f g h i j k l : C) → ((((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j) O₁.∙ k) O₁.∙ l ∈ K
+    → ((((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j) O₂.∙ k) O₂.∙ l ∈ K
+  probe₁₂ a b c d e f g h i j k l p = p
+
 -- Through a bundle whose product is x ∘ₚ const y x.
 module Const {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   private C = Permutation′ n
@@ -107,6 +150,16 @@ module Const {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   probe₈ : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p
+
+  -- 10 factors, through a bundle whose product is x ∘ₚ const y x.
+  probe₁₀ : (a b c d e f g h i j : C) → ((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j ∈ K
+    → ((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j ∈ K
+  probe₁₀ a b c d e f g h i j p = p
+
+  -- 12 factors, through a bundle whose product is x ∘ₚ const y x.
+  probe₁₂ : (a b c d e f g h i j k l : C) → ((((((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h) O₁.∙ i) O₁.∙ j) O₁.∙ k) O₁.∙ l ∈ K
+    → ((((((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h) O₂.∙ i) O₂.∙ j) O₂.∙ k) O₂.∙ l ∈ K
+  probe₁₂ a b c d e f g h i j k l p = p
 
 -- Through two openings of the bundle view.
 module View {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where

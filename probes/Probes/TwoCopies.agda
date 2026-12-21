@@ -1,4 +1,4 @@
-{-# OPTIONS --without-K --safe #-}
+{-# OPTIONS --without-K --exact-split --safe #-}
 
 -- Two module applications of one definition, compared at the standard
 -- library's permutations: the product's second factor is a closure over
