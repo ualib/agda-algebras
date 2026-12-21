@@ -355,12 +355,14 @@ probes:
 	@log=$$(mktemp); status=0; \
 	for f in $(PROBES); do \
 	  m=$$(basename $$f .agda); \
-	  find _build -path '*/probes/Probes/*' -name "$$m.agdai" -delete 2>/dev/null; \
+	  find _build -path "*/probes/Probes/$$m.agdai" -delete 2>/dev/null; \
 	  echo "== Probes.$$m"; \
 	  timeout 600 $(AGDA) +RTS -M4G -RTS -i probes --profile=definitions $$f > $$log 2>&1; \
 	  rc=$$?; \
 	  grep -E "^Probes\.$$m\." $$log | sed -E "s/^Probes\.$$m\.//"; \
-	  if [ $$rc -ne 0 ]; then \
+	  if [ $$rc -eq 124 ]; then \
+	    echo "   timed out after 600 s (the profile of a check that times out is lost)"; status=1; \
+	  elif [ $$rc -ne 0 ]; then \
 	    grep -v '^ *Checking' $$log | head -20; echo "   failed (exit $$rc)"; status=1; \
 	  fi; \
 	done; rm -f $$log; exit $$status
