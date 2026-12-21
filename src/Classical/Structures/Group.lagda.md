@@ -27,6 +27,9 @@ of more use than a list.
 
    +  [Classical.Structures.Group.Basic][]:
       `Group`{.AgdaFunction} and the named accessors;
+   +  [Classical.Structures.Group.Arithmetic][]:
+      three identities and one implication of left and right division in an
+      arbitrary group, with their elements explicit;
    +  [Classical.Structures.Group.AbelianGroup][]: commutative groups.
 
 +  **Subgroups**.
@@ -99,6 +102,7 @@ module Classical.Structures.Group where
 open import Classical.Structures.Group.Basic                   public
 
 open import Classical.Structures.Group.AbelianGroup            public
+open import Classical.Structures.Group.Arithmetic              public
 open import Classical.Structures.Group.Centralizer             public
 open import Classical.Structures.Group.Commutator              public
 open import Classical.Structures.Group.Complements             public
