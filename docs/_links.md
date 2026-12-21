@@ -186,6 +186,7 @@
 [Classical.Structures.CommutativeSemigroup]: /Classical/Structures/CommutativeSemigroup/
 [Classical.Structures.Group]: /Classical/Structures/Group/
 [Classical.Structures.Group.AbelianGroup]: /Classical/Structures/Group/AbelianGroup/
+[Classical.Structures.Group.Arithmetic]: /Classical/Structures/Group/Arithmetic/
 [Classical.Structures.Group.Basic]: /Classical/Structures/Group/Basic/
 [Classical.Structures.Group.Centralizer]: /Classical/Structures/Group/Centralizer/
 [Classical.Structures.Group.Commutator]: /Classical/Structures/Group/Commutator/
@@ -538,6 +539,7 @@
 [Classical/Structures/CommutativeSemigroup.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/CommutativeSemigroup.lagda.md
 [Classical/Structures/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group.lagda.md
 [Classical/Structures/Group/AbelianGroup.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/AbelianGroup.lagda.md
+[Classical/Structures/Group/Arithmetic.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Arithmetic.lagda.md
 [Classical/Structures/Group/Basic.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Basic.lagda.md
 [Classical/Structures/Group/Centralizer.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Centralizer.lagda.md
 [Classical/Structures/Group/Commutator.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Structures/Group/Commutator.lagda.md

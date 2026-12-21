@@ -27,6 +27,19 @@ coset equality (`≈⇒∼`{.AgdaFunction}, well-definedness of the quotient map
 left translation by any group element preserves the coset equality
 (`∼-congˡ`{.AgdaFunction}, which will be the congruence proof of the action).
 
+Of these lemmas, `∼-trans`{.AgdaFunction}, `≈⇒∼`{.AgdaFunction} and
+`∼-congˡ`{.AgdaFunction} are each proved from an identity of an arbitrary group
+applied to its elements, from [Classical.Structures.Group.Arithmetic][], where every
+element is explicit; `∼-sym`{.AgdaFunction} is proved from the standard library's
+`⁻¹-anti-homo-\\`{.AgdaFunction}, whose elements are explicit too, and
+`∼-refl`{.AgdaFunction} from the group law `invˡ-law`{.AgdaFunction}.  These five
+leave their elements implicit (`∼-congˡ`{.AgdaFunction} takes `g`), for Agda to
+infer.  At a group whose operations compute, Agda may fail to recover
+them, and then they have to be given, as in `∼-sym {x} {y}`; the closure lemma
+`V-expa`{.AgdaFunction} of [Setoid.Varieties.Closure][] met the same difficulty
+with its class, and has the explicit variant `V-expa′`{.AgdaFunction} beside it.  A
+use that needs only the identity behind a lemma can apply the identity instead.
+
 <!--
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}
@@ -43,15 +56,15 @@ open import Relation.Nullary using ( Dec )
 open import Relation.Unary   using ( Pred ; _∈_ )
 
 import Algebra.Properties.Group as GroupProperties
-import Relation.Binary.Reasoning.Setoid as SetoidReasoning
 
 -- Imports from the Agda Universal Algebra Library ------------------------------
-open import Overture.Relations                    using ( Equivalence )
-open import Classical.Bundles.Group               using ( ⟨_⟩ᵍᵖ )
-open import Classical.Structures.Group.Basic      using ( Group ; module Group-Op )
-open import Classical.Structures.Group.Subgroups  using ( IsSubgroup )
-open import Setoid.Algebras.Basic                 using ( Algebra ; 𝕌[_] ; 𝔻[_] )
-open import Setoid.Relations.Quotients            using ( _/_ )
+open import Overture.Relations                     using ( Equivalence )
+open import Classical.Bundles.Group                using ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Arithmetic  using ( module Group-Arithmetic )
+open import Classical.Structures.Group.Basic       using ( Group ; module Group-Op )
+open import Classical.Structures.Group.Subgroups   using ( IsSubgroup )
+open import Setoid.Algebras.Basic                  using ( 𝕌[_] ; 𝔻[_] )
+open import Setoid.Relations.Quotients             using ( _/_ )
 ```
 -->
 
@@ -66,13 +79,10 @@ module Coset {α ρ : Level} (𝒢 : Group α ρ) {ℓ : Level}
     𝑮 = proj₁ 𝒢
     G = 𝕌[ 𝑮 ]
 
-  open Setoid 𝔻[ 𝑮 ]            using ( _≈_ )
-                                renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
-  open SetoidReasoning 𝔻[ 𝑮 ]
-  open Group-Op 𝒢               using  ( _∙_ ; ε ; _⁻¹ ; ∙-cong ; ⁻¹-cong
-                                       ; assoc-law ; invˡ-law )
-  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ⁻¹-involutive ; ⁻¹-anti-homo-∙
-                                       ; \\-leftDividesˡ ; \\-leftDividesʳ )
+  open Setoid 𝔻[ 𝑮 ]            using ( _≈_ ) renaming ( sym to ≈sym )
+  open Group-Op 𝒢               using  ( _∙_ ; _⁻¹ ; invˡ-law )
+  open GroupProperties ⟨ 𝒢 ⟩ᵍᵖ  using  ( ⁻¹-anti-homo-\\ )
+  open Group-Arithmetic 𝒢       using  ( x\\y∙y\\z≈x\\z ; x≈y⇒x\\y≈ε ; gx\\gy≈x\\y )
   open IsSubgroup H-isSubgroup  using  ( respects ; ∙-closed ; ε-closed ; ⁻¹-closed )
 
   infix 4 _∼_
@@ -85,30 +95,20 @@ module Coset {α ρ : Level} (𝒢 : Group α ρ) {ℓ : Level}
 #### `_∼_` is an equivalence relation
 
 +  Reflexivity is `ε ∈ H` transported along `x ⁻¹ ∙ x ≈ ε`.
-+  Symmetry is closure of `H` under inverses, since `(x ⁻¹ ∙ y) ⁻¹ ≈ y ⁻¹ ∙ x`.
-+  Transitivity is closure under products, since `(x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z) ≈ x ⁻¹ ∙ z`.
++  Symmetry is closure of `H` under inverses, since `(x ⁻¹ ∙ y) ⁻¹ ≈ y ⁻¹ ∙ x`
+   (the standard library's `⁻¹-anti-homo-\\`{.AgdaFunction}).
++  Transitivity is closure under products, since `(x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z) ≈ x ⁻¹ ∙ z`
+   (`x\\y∙y\\z≈x\\z`{.AgdaFunction}).
 
 ```agda
   ∼-refl : ∀ {x} → x ∼ x
   ∼-refl {x} = respects (≈sym (invˡ-law x)) ε-closed
 
   ∼-sym : ∀ {x y} → x ∼ y → y ∼ x
-  ∼-sym {x} {y} x∼y = respects inv-eq (⁻¹-closed x∼y)
-    where
-    inv-eq : (x ⁻¹ ∙ y) ⁻¹ ≈ y ⁻¹ ∙ x
-    inv-eq = begin
-      (x ⁻¹ ∙ y) ⁻¹     ≈⟨ ⁻¹-anti-homo-∙ (x ⁻¹) y ⟩
-      y ⁻¹ ∙ (x ⁻¹) ⁻¹  ≈⟨ ∙-cong ≈refl (⁻¹-involutive x) ⟩
-      y ⁻¹ ∙ x          ∎
+  ∼-sym {x} {y} x∼y = respects (⁻¹-anti-homo-\\ x y) (⁻¹-closed x∼y)
 
   ∼-trans : ∀ {x y z} → x ∼ y → y ∼ z → x ∼ z
-  ∼-trans {x} {y} {z} x∼y y∼z = respects prod-eq (∙-closed x∼y y∼z)
-    where
-    prod-eq : (x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z) ≈ x ⁻¹ ∙ z
-    prod-eq = begin
-      (x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z)  ≈⟨ assoc-law (x ⁻¹) y (y ⁻¹ ∙ z) ⟩
-      x ⁻¹ ∙ (y ∙ (y ⁻¹ ∙ z))  ≈⟨ ∙-cong ≈refl (\\-leftDividesˡ y z) ⟩
-      x ⁻¹ ∙ z                 ∎
+  ∼-trans {x} {y} {z} x∼y y∼z = respects (x\\y∙y\\z≈x\\z x y z) (∙-closed x∼y y∼z)
 
   ∼-isEquivalence : IsEquivalence _∼_
   ∼-isEquivalence = record { refl = ∼-refl ; sym = ∼-sym ; trans = ∼-trans }
@@ -129,29 +129,20 @@ coset space.
 
 Both are proved the same way, by supplying `respects`{.AgdaField} with an
 equality between the relevant `x ⁻¹ ∙ y` witnesses: for `≈⇒∼`{.AgdaFunction} that
-witness reduces to `ε` and membership follows from `ε-closed`{.AgdaFunction}, and for
-`∼-congˡ`{.AgdaFunction} the `g` cancels, so the translated witness equals the
-original.  `∼-congˡ`{.AgdaFunction} is what
-[Classical.Structures.Group.GSet][] uses to build the coset algebra.
+witness reduces to `ε` (`x≈y⇒x\\y≈ε`{.AgdaFunction}) and membership follows from
+`ε-closed`{.AgdaFunction}, and for `∼-congˡ`{.AgdaFunction} the `g` cancels
+(`gx\\gy≈x\\y`{.AgdaFunction}), so the translated witness equals the original.
+`∼-congˡ`{.AgdaFunction} is what [Classical.Structures.Group.GSet][] uses to build
+the coset algebra.
 
 ```agda
   -- The setoid equality refines the coset equality (the quotient map is well defined).
   ≈⇒∼ : ∀ {x y} → x ≈ y → x ∼ y
-  ≈⇒∼ {x} {y} x≈y = respects (≈sym unit-eq) ε-closed
-    where
-    unit-eq : x ⁻¹ ∙ y ≈ ε
-    unit-eq = ≈trans (∙-cong (⁻¹-cong x≈y) ≈refl) (invˡ-law y)
+  ≈⇒∼ {x} {y} x≈y = respects (≈sym (x≈y⇒x\\y≈ε x y x≈y)) ε-closed
 
   -- Left translation by any group element preserves the coset equality.
   ∼-congˡ : ∀ g {x y} → x ∼ y → (g ∙ x) ∼ (g ∙ y)
-  ∼-congˡ g {x} {y} x∼y = respects (≈sym transl-eq) x∼y
-    where
-    transl-eq : (g ∙ x) ⁻¹ ∙ (g ∙ y) ≈ x ⁻¹ ∙ y
-    transl-eq = begin
-      (g ∙ x) ⁻¹ ∙ (g ∙ y)     ≈⟨ ∙-cong (⁻¹-anti-homo-∙ g x) ≈refl ⟩
-      x ⁻¹ ∙ g ⁻¹ ∙ (g ∙ y)    ≈⟨ assoc-law (x ⁻¹) (g ⁻¹) (g ∙ y) ⟩
-      x ⁻¹ ∙ (g ⁻¹ ∙ (g ∙ y))  ≈⟨ ∙-cong ≈refl (\\-leftDividesʳ g y) ⟩
-      x ⁻¹ ∙ y                 ∎
+  ∼-congˡ g {x} {y} x∼y = respects (≈sym (gx\\gy≈x\\y g x y)) x∼y
 ```
 
 #### Decidability
