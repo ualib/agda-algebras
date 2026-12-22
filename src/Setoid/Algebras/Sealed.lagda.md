@@ -11,9 +11,10 @@ author: "the agda-algebras development team"
 This is the [Setoid.Algebras.Sealed][] module of the [Agda Universal Algebra Library][].
 
 The *sealed view* of an algebra `𝑨` has the same domain as `𝑨` and interprets
-each operation symbol as `𝑨` does, but through a definition that is `opaque`, so
-that outside this module an operation of the sealed view does not unfold to the
-operation of `𝑨`.  The identity map is an isomorphism between the two, in each
+each operation symbol as `𝑨` does, but through a definition that is `opaque`: an
+operation of the sealed view unfolds to the operation of `𝑨` only inside an
+`opaque` block whose `unfolding` clause names `sealed-interp`{.AgdaFunction}, and
+nowhere else.  The identity map is an isomorphism between the two, in each
 direction, so the sealed view satisfies exactly the identities that `𝑨` satisfies.
 What the seal takes away is evaluation, and only that.
 
@@ -23,20 +24,34 @@ with names opened from one application of a module, and the same product in the
 type of a lemma that another module states), it reduces both sides to weak head
 normal form before it compares them.  At an algebra whose operations compute, the
 term that Agda's reduction machine hands back can be far larger than either
-spelling.  In the classical structures, whose curried operations read both of
-their arguments off one argument tuple, the time of such a comparison grows
-exponentially with the number of factors of a nested product, and the place of
-each second factor, which holds the whole tuple, is where the growth comes from.
-At the sealed view, reduction stops at `sealed-interp`{.AgdaFunction}, and the two
-sides are compared argument by argument, at a cost in proportion to their size.
-[ADR-002][] (its first section) records the measurements.
+spelling.  The curried operations of the classical structures read both of their
+arguments off one argument tuple, and at a structure whose operations compute
+(the permutations of a finite set, a group given by its table, a product or wreath
+product of such groups, the integers under multiplication) the time of such a
+comparison grows exponentially with the number of factors of a nested product;
+the place of each second factor, which holds the whole tuple, is where the growth
+comes from.  At a structure whose operations are stuck on variables, nothing
+grows.  At the sealed view, reduction stops at `sealed-interp`{.AgdaFunction}, and
+the two sides are compared argument by argument, at a cost in proportion to their
+size.  [ADR-002][] (its first section) records the measurements.
 
 So a development that works at a concrete algebra computes in the algebra itself
 (by `refl`, or by running a decision procedure) and applies lemmas in its sealed
-view, moving what it needs across the isomorphism `Sealed-≅`{.AgdaFunction}.  The
-classical structures have sealed views of their own, built from this one in the
-modules under `Classical/Sealed/`: [Classical.Sealed.Group][] for groups, for
-instance.
+view.  Identities pass between the two by `sealed-⊧`{.AgdaFunction} and
+`unsealed-⊧`{.AgdaFunction}, and the value of a term by
+`sealed-⟦⟧`{.AgdaFunction}.  The classical structures have sealed views of their
+own, built from this one in the modules under `Classical/Sealed/`, which add what
+each structure needs: [Classical.Sealed.Group][], for instance, moves products
+and subgroups.  A move between an algebra and its sealed view is itself a
+comparison at the algebra, so the style guide's rule for such comparisons applies
+to the move: its elements are given.
+
+A later module can open the seal.  Inside an `opaque` block with
+`unfolding sealed-interp`, a sealed operation computes, and every comparison in
+that block costs what it costs at `𝑨`.  Opening the seal is possible, and it is
+not the library's rule: the rule is to compute in `𝑨` and move the result across.
+An unfolding block suits a small fact about named elements that one proof needs,
+and never a product of variables, which is the case the seal exists for.
 
 <!--
 ```agda
@@ -60,8 +75,7 @@ open import Overture.Signatures                using  ( OperationSymbolsOf ; Ari
                                                       ; Signature )
 open import Overture.Terms.Basic               using  ( Term ; ℊ ; node )
 open import Setoid.Algebras.Basic              using  ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_] ; mkAlgebra )
-open import Setoid.Homomorphisms.Basic         using  ( mkhom )
-open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ ; mkiso )
+open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ ; ≅-mkAlgebra )
 open import Setoid.Terms.Basic                 using  ( module Environment )
 open import Setoid.Varieties.EquationalLogic   using  ( _⊧_≈_ )
 
@@ -117,20 +131,17 @@ the sealed one.  For every symbol `f` and tuple `a`, `(f ^ Sealed 𝑨) a` unfol
 The identity map on `𝔻[ 𝑨 ]` is a homomorphism from `𝑨` to its sealed view and from
 the sealed view back, by `sealed-interp-≈`{.AgdaFunction} and its symmetric form,
 and the two composites are the identity on the nose.  So `𝑨` and
-`Sealed 𝑨` are isomorphic, and every property that isomorphisms preserve passes
-between them.
+`Sealed 𝑨` are isomorphic, and `≅-mkAlgebra`{.AgdaFunction} of
+[Setoid.Homomorphisms.Isomorphisms][] builds the isomorphism from the sealed
+interpretation and its two companions.  A property that isomorphisms preserve
+holds of `𝑨` exactly when it holds of `Sealed 𝑨`; the lemmas that carry a
+property across are those of the next section, for identities, and those of the
+modules under `Classical/Sealed/`.
 
 ```agda
-  private
-    -- The identity map on 𝑨's domain.
-    idᴰ : Func 𝔻[ 𝑨 ] 𝔻[ 𝑨 ]
-    idᴰ = record { to = λ x → x ; cong = λ x≈y → x≈y }
-
   -- An algebra and its sealed view are isomorphic, by the identity both ways.
   Sealed-≅ : 𝑨 ≅ Sealed
-  Sealed-≅ = mkiso  (mkhom 𝑨 Sealed idᴰ λ {f} {a} → sealed-interp-≈ f a)
-                    (mkhom Sealed 𝑨 idᴰ λ {f} {a} → sym (sealed-interp-≈ f a))
-                    (λ _ → refl) (λ _ → refl)
+  Sealed-≅ = ≅-mkAlgebra sealed-interp sealed-interp-cong sealed-interp-≈
 ```
 
 #### Terms and identities
@@ -142,6 +153,14 @@ other, which agree by `sealed-interp-≈`{.AgdaFunction}, at argument tuples tha
 agree by the induction hypothesis.  An identity therefore holds in `𝑨` if and
 only if it holds in the sealed view, which is how the classical structures carry
 their theories over to their sealed views.
+
+The three lemmas are instances of general ones at the isomorphism
+`Sealed-≅`{.AgdaFunction}: `sealed-⟦⟧`{.AgdaFunction} is
+`comm-hom-term`{.AgdaFunction} of [Setoid.Terms.Operations][], and
+`sealed-⊧`{.AgdaFunction} and `unsealed-⊧`{.AgdaFunction} are
+`⊧-I-invar`{.AgdaFunction} of [Setoid.Varieties.Properties][].  They are proved
+directly here, in a few lines each, so that this module, which every sealed
+structure imports, imports neither of those two.
 
 ```agda
   open Environment 𝑨       using () renaming ( ⟦_⟧ to ⟦_⟧ᴬ )

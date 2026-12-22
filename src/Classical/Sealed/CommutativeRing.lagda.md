@@ -14,14 +14,14 @@ The sealed view `Sealedᶜʳᵍ`{.AgdaFunction}` 𝒞` of a commutative ring `�
 commutative ring on the same setoid whose five operations are `𝒞`'s behind the seal
 of [Setoid.Algebras.Sealed][], with `𝒞`'s twelve equations carried across by
 `sealed-⊧`{.AgdaFunction}; it is the commutative counterpart of
-[Classical.Sealed.Ring][], and the reason for it is the same.  At a ring whose operations compute, the multiplication of the integers for
-instance, two spellings of a long product are compared by reducing both, at a
-cost that grows exponentially with the number of factors; in the sealed view they
-are compared argument by argument.  A development computes in `𝒞` and applies
-lemmas in its sealed view, and the lemmas below say that each operation of the
-sealed view agrees with `𝒞`'s.  They are stated with the names of
-`CommutativeRing-Op` itself, opened without arguments, for the reason the group
-module gives.
+[Classical.Sealed.Ring][], and the reason for it is the same.  At a ring whose
+operations compute, the multiplication of the integers for instance, two
+spellings of a long product are compared by reducing both, at a cost that grows
+exponentially with the number of factors; in the sealed view they are compared
+argument by argument.  A development computes in `𝒞` and applies lemmas in its
+sealed view, and the lemmas below say that each operation of the sealed view
+agrees with `𝒞`'s.  They are stated with the names of `CommutativeRing-Op`
+itself, opened without arguments, for the reason the group module gives.
 
 <!--
 ```agda

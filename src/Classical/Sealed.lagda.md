@@ -17,15 +17,17 @@ structure to the one on the same setoid whose operations are behind the seal of
 proves that each sealed operation agrees with the original.  A sealed view
 satisfies the same identities as the structure it seals; what it gives up is
 evaluation through its operations, and what it gains is that Agda compares two
-spellings of a term argument by argument, without reducing either.  The reason is
-the cost of those comparisons at structures whose operations compute, which
-[ADR-002][ADR-002] records with its measurements; the sealed views are the remedy
-it adopts.
+spellings of a term argument by argument: each side reduces to an application of
+the sealed interpretation and no further.  The reason is the cost of those
+comparisons at structures whose operations compute, which [ADR-002][ADR-002]
+records with its measurements; the sealed views are the remedy it adopts.
 
 There are views for groups, rings and commutative rings, the structures at which
-the cost was measured.  Lemma names carry a per-structure suffix (`-group`,
-`-ring`, `-cr`), as in [Classical.Bundles][], so that this umbrella can export
-every view without collision.
+the cost was measured.  The lemmas that every view has, one for each operation,
+carry a per-structure suffix (`-group`, `-ring`, `-cr`), as in
+[Classical.Bundles][], so that this umbrella can export every view without
+collision; the lemmas that move subgroups belong to the view for groups alone
+and carry none.
 
 ```agda
 {-# OPTIONS --without-K --exact-split --safe #-}

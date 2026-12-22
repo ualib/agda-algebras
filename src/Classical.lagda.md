@@ -39,14 +39,14 @@ Each concrete structure `X` ships as a quintuple of files, organized into five p
    `ℓ₀`–`ℓ₀` case, for downstream consumers (finite-template CSP, small finite
    lattices and groups, tutorial contexts) that do not need polymorphism.
 
-The five subtrees above are the *constituent* files of each structure.  A sixth
+The five subtrees above are the *constituent* files of each structure.  A further
 parallel subtree, [`Classical/Properties`][Classical.Properties], collects
 *derived* results: theorems about a fixed inhabitant of one of the structures (the
 order-theoretic view of a lattice, uniqueness of inverses in a group, `0 · x ≈ 0` in
 a ring) rather than part of the structure's definition.  Properties is sparser than
 the quintuple subtrees; it accretes per structure as concrete derived results land.
 
-A seventh, [`Classical/Sealed`][Classical.Sealed], holds the *sealed views*: the
+Another, [`Classical/Sealed`][Classical.Sealed], holds the *sealed views*: the
 structure on the same setoid with its operations behind `opaque`, in which a
 development applies lemmas at a concrete structure whose operations compute,
 while it computes in the structure itself.
