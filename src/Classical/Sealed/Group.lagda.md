@@ -24,16 +24,35 @@ for a comparison that grows exponentially in the length of the products;
 [ADR-002][] has the measurements.
 
 Nothing evaluates through the sealed operations.  So a development computes in
-`𝒢` (by `refl`, or by deciding a predicate) and applies lemmas in its sealed view,
-and this module gives what it needs to move between the two: each operation of the
-sealed view agrees with `𝒢`'s, and a subgroup of either is a subgroup of the
-other, with the same predicate.  The identity isomorphism of the algebras is
+`𝒢` (by `refl`, or by deciding a predicate) and applies lemmas in the sealed view
+of `𝒢`, and this module gives what the development needs to move between the two,
+as follows:
+
++  each operation of the sealed view agrees with the operation of `𝒢`
+   (`sealed-∙-group`{.AgdaFunction} and its two companions);
++  a nested product moves one factor at a time
+   (`sealed-∙-cong-group`{.AgdaFunction});
++  a subgroup of either group is a subgroup of the other, with the same
+   predicate.
+
+Normality, and the other predicates that are defined from the operations, have no
+lemma here yet.  The identity isomorphism of the algebras is
 `Sealed-≅`{.AgdaFunction}.
 
-The lemmas below are stated with the names of [Group-Op][Classical.Structures.Group.Basic]
-itself, opened without arguments (`mul 𝒢`, not the `_∙_` of `open Group-Op 𝒢`), so
-that a use of one at a concrete group compares no copy of an operation with its
-original.
+A move is itself a comparison at `𝒢`, where Agda compares two spellings of a
+product by reducing both.  So the lemmas below are stated with the names of
+[Group-Op][Classical.Structures.Group.Basic] itself, opened without arguments
+(`mul 𝒢`, not the `_∙_` of `open Group-Op 𝒢`), and a use of one of them compares
+no copy of an operation with its original when the statement that uses the lemma
+writes the side of `𝒢` with the same names and gives the lemma its elements.  A
+statement that writes the side of `𝒢` with the names of its own opening of
+`Group-Op` pays for the comparison of each copy with its original, in time that
+grows exponentially with the length of the product.  The sealed side may be
+written with any names.
+
+The seal covers the operations and leaves the equality of `𝒢` as it is.  An
+implicit element that Agda cannot infer from an equation at `𝒢` is one that Agda
+cannot infer at the sealed view either, so it is given there as well.
 
 <!--
 ```agda
@@ -56,7 +75,8 @@ open import Classical.Theories.Group              using  ( Th-Group )
 open import Setoid.Algebras.Basic                 using  ( 𝔻[_] ; 𝕌[_] )
 open import Setoid.Algebras.Sealed                using  ( Sealed ; sealed-interp-≈ ; sealed-⊧ )
 
-open Group-Op using () renaming ( _∙_ to mul ; ε to one ; _⁻¹ to inv )
+open Group-Op using () renaming ( _∙_ to mul ; ε to one ; _⁻¹ to inv ; ∙-cong to mul-cong
+                                ; ⁻¹-cong to inv-cong )
 
 private variable α ρ ℓ : Level
 ```
@@ -85,7 +105,7 @@ and the inverse of `x` is the unary symbol at the tuple constantly `x`.
 module _ (𝒢 : Group α ρ) where
   private
     𝑮 = proj₁ 𝒢
-  open Setoid 𝔻[ 𝑮 ] using ( _≈_ ; sym )
+  open Setoid 𝔻[ 𝑮 ] using ( _≈_ ; sym ; trans )
 
   -- The product of the sealed view is the product of 𝒢.
   sealed-∙-group : (x y : 𝕌[ 𝑮 ]) → mul (Sealedᵍᵖ 𝒢) x y ≈ mul 𝒢 x y
@@ -98,6 +118,34 @@ module _ (𝒢 : Group α ρ) where
   -- The inverse of the sealed view is the inverse of 𝒢.
   sealed-⁻¹-group : (x : 𝕌[ 𝑮 ]) → inv (Sealedᵍᵖ 𝒢) x ≈ inv 𝒢 x
   sealed-⁻¹-group x = sym (sealed-interp-≈ 𝑮 ⁻¹-Op (λ _ → x))
+```
+
+#### Moving a product
+
+A product moves from the sealed view to `𝒢` one factor at a time.
+`sealed-∙-cong-group`{.AgdaFunction} takes the sealed product of `p` and `x` to
+the product of `q` and `y` in `𝒢`, given `p ≈ q` and `x ≈ y`, so a nested product
+moves by nested uses of the lemma, the innermost product first.
+`sealed-⁻¹-cong-group`{.AgdaFunction} does the same for an inverse.
+
+The elements are explicit arguments, and the reason is the cost of a use at a
+concrete group, where Agda compares the type of the lemma's result with the type
+that the use must have.  When the elements are given, and the side of `𝒢` is
+written with the names of `Group-Op` itself, the two types are identical terms,
+which Agda accepts without reducing either.  The steps that the lemma joins
+(`sealed-∙-group`{.AgdaFunction}, the congruence of the product, and
+transitivity) are checked once, here, where `𝒢` is a variable and nothing
+computes.
+
+```agda
+  -- A sealed product, from its factors, is the product of 𝒢.
+  sealed-∙-cong-group : (p q x y : 𝕌[ 𝑮 ]) → p ≈ q → x ≈ y → mul (Sealedᵍᵖ 𝒢) p x ≈ mul 𝒢 q y
+  sealed-∙-cong-group p q x y p≈q x≈y =
+    trans (sealed-∙-group p x) (mul-cong 𝒢 {p} {q} {x} {y} p≈q x≈y)
+
+  -- A sealed inverse, from its argument, is the inverse of 𝒢.
+  sealed-⁻¹-cong-group : (x y : 𝕌[ 𝑮 ]) → x ≈ y → inv (Sealedᵍᵖ 𝒢) x ≈ inv 𝒢 y
+  sealed-⁻¹-cong-group x y x≈y = trans (sealed-⁻¹-group x) (inv-cong 𝒢 {x} {y} x≈y)
 ```
 
 #### Subgroups pass both ways
