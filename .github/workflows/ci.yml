@@ -3,7 +3,8 @@
 #  ----------------------------------------------------------------------------
 #
 #  One Agda lane, the library (and the frozen Legacy tree), with the package of
-#  its interface files that a downstream loads (#644); the span-class lane,
+#  its interface files that a downstream loads (#644) and the probes of
+#  `probes/`, which import the library; the span-class lane,
 #  which renders the corpus with Agda; the site lane, which builds the site and
 #  fails on any request it would make to another origin; and four pure-Python
 #  lanes: the reference-link check, the barrel check, the docstring-coverage
@@ -140,6 +141,16 @@ jobs:
         run: |
           set -euxo pipefail
           nix develop --command make check
+
+      # The probes of probes/ import the library and lie outside src/, so
+      # `make check` does not see them; this step keeps them checking as the
+      # library changes.  Each probe module runs under a 4 GB heap and a 600 s
+      # timeout, and the step fails when one of them does not check.  The
+      # times it prints are a shared runner's and are not judged.
+      - name: Check the probes
+        run: |
+          set -euxo pipefail
+          nix develop --command make probes
 
   # ---------------------------------------------------------------------------
   # Docs cross-links.  Pure-Python, no Nix/Agda/MkDocs, so it runs in seconds and
