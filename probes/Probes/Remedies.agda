@@ -60,9 +60,8 @@ infixl 7 _⊙_
 _⊙_ : ⦃ 𝒢 : Group 0ℓ 0ℓ ⦄ → 𝕌[ proj₁ 𝒢 ] → 𝕌[ proj₁ 𝒢 ] → 𝕌[ proj₁ 𝒢 ]
 _⊙_ ⦃ 𝒢 ⦄ = Group-Op._∙_ 𝒢
 
--- A lemma for an arbitrary group, with the instance-found product.  Left to
--- instance search, the group in the statement is not found before Agda
--- unfolds `_⊙_`, and constraints are left not solved; so it is written out.
+-- A lemma for an arbitrary group, with the instance-found product.  Its use
+-- below, at the symmetric group, leaves the group to instance search.
 instance-lemma : ⦃ 𝒢 : Group 0ℓ 0ℓ ⦄ (K : Pred 𝕌[ proj₁ 𝒢 ] 0ℓ) (a b c d e f g h : 𝕌[ proj₁ 𝒢 ])
   → ((((((a ⊙ b) ⊙ c) ⊙ d) ⊙ e) ⊙ f) ⊙ g) ⊙ h ∈ K → ((((((a ⊙ b) ⊙ c) ⊙ d) ⊙ e) ⊙ f) ⊙ g) ⊙ h ∈ K
 instance-lemma K a b c d e f g h p = p

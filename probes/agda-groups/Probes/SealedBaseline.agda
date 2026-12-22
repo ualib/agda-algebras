@@ -15,6 +15,11 @@
 --
 --   agda +RTS -M4G -RTS --profile=definitions -i <root>/probes/agda-groups \
 --     <root>/probes/agda-groups/Probes/SealedBaseline.agda
+--
+-- For a timing, pin the run to one performance core (`taskset -c 2 agda …`).
+-- The run leaves this module's interface, `SealedBaseline.agdai`, under
+-- `<root>/_build`, and a second run that finds the interface prints no
+-- times: delete it first (`find <root>/_build -name SealedBaseline.agdai -delete`).
 
 module Probes.SealedBaseline where
 

@@ -7,7 +7,8 @@
 -- with the tuple in the first factor's place only or in the second's only,
 -- or with a closure over both factors in the second place and no tuple
 -- (`x ∘ₚ const y x`), each at six to twelve factors; the bundle view of the
--- group; Group-Op at the library's group from the bundle, at the group built
+-- group, and of its sealed view; Group-Op at the library's group from the
+-- bundle, at the group built
 -- from named proofs, and at a group built by setoidEqsToGroup from
 -- operations that are module parameters; and one field of the product at a
 -- time (its images, whose head is the last factor, and its preimages, whose
@@ -26,6 +27,7 @@ open import Relation.Binary.Bundles  using  ( Setoid )
 open import Relation.Unary        using  ( Pred ; _∈_ )
 
 open import Classical.Bundles.Group           using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Sealed.Group            using  ( Sealedᵍᵖ )
 open import Classical.Structures.Group.Basic  using  ( module Group-Op ; setoidEqsToGroup )
 open import Probes.Base.StdPerm               using  ( sym-group ; pair-native ; tuple-native
                                                      ; fst-native ; snd-native ; const-native
@@ -173,6 +175,22 @@ module View {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
   probe₆ a b c d e f p = p
 
   -- 8 factors, through two openings of the bundle view.
+  probe₈ : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
+    → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
+  probe₈ a b c d e f g h p = p
+
+-- Through two openings of the bundle view of the sealed view.
+module SealedView {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
+  private C = Permutation′ n
+  module O₁ = StdGroup ⟨ Sealedᵍᵖ (sym-group n) ⟩ᵍᵖ
+  module O₂ = StdGroup ⟨ Sealedᵍᵖ (sym-group n) ⟩ᵍᵖ
+
+  -- 6 factors, through two openings of the bundle view of the sealed view.
+  probe₆ : (a b c d e f : C) → ((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f ∈ K
+    → ((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f ∈ K
+  probe₆ a b c d e f p = p
+
+  -- 8 factors, through two openings of the bundle view of the sealed view.
   probe₈ : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
     → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
   probe₈ a b c d e f g h p = p

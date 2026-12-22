@@ -42,6 +42,10 @@ The modules under `probes/agda-groups/` import agda-groups, which this library
 does not depend on, so the target does not check them; each one's header says
 how to check it from a clone of agda-groups.
 
+CI runs `make probes` after `make check`, so that a change to the library that
+breaks a probe fails there.  CI judges only whether each probe checks; the times
+of a shared runner mean nothing.
+
 ## The modules
 
 +  `Probes.StdlibPermutations` and `Probes.Copies` are the modules of the issue
@@ -63,6 +67,9 @@ how to check it from a clone of agda-groups.
    `Probes.NoSyntacticEquality` check probes of the modules above with one flag
    more in their pragma, and `Probes.Remedies` measures the remedies that were
    not adopted.
++  `Probes.Move` moves a product from the sealed view to the group, five ways,
+   and `Probes.SealedLength` compares products of sixteen to sixty-four factors
+   at the sealed view.
 +  `probes/agda-groups/Probes/` holds the issue's `Scratch.Encoding`, at
    agda-groups' symmetric groups, the comment's `Scratch.CopiesSym`, at a
    subgroup of Sym(m) taken as a group, and `Probes.SealedBaseline`, which runs
@@ -79,12 +86,13 @@ library on the branch of M1-24, on mains power, pinned to one performance core
 of an Intel i9-12900H, while other sessions' Agda checks ran at times on other
 cores.  The sittings were as follows:
 
-| Sitting | When (2026-12-20) | Core | What ran |
+| Sitting | When | Core | What ran |
 | --- | --- | --- | --- |
-| S1 | 09:03 to 09:12 | 2 | the probes of `probes/agda-groups/`, against agda-groups at `cf8c969` |
-| S2 | 22:09 to 22:22 | 10 | copies of `Cyclic30` with and without `--call-by-name` |
-| S3 | 22:28 to 22:43 | 10 | everything else: `make probes` twice, with a copy of every probe module with `--call-by-name` after each run, and the rest once or twice |
-| S4 | 22:42 to 23:45 | 10 | `probes/flag-cost.sh --call-by-name --library` |
+| S1 | 2026-12-20, 09:03 to 09:12 | 2 | the probes of `probes/agda-groups/`, against agda-groups at `cf8c969` |
+| S2 | 2026-12-20, 22:09 to 22:22 | 10 | copies of `Cyclic30` with and without `--call-by-name` |
+| S3 | 2026-12-20, 22:28 to 22:43 | 10 | everything else: `make probes` twice, with a copy of every probe module with `--call-by-name` after each run, and the rest once or twice |
+| S4 | 2026-12-20, 22:42 to 23:45 | 10 | `probes/flag-cost.sh --call-by-name --library` |
+| S5 | 2026-12-22, 00:10 to 00:40 | 10 | `Probes.Move`, `Probes.SealedLength` and `Probes.Placement`, and copies of `Probes.Move` with eight factors |
 
 In S3 the two runs of `make probes` agreed within 22 percent on every row of
 100 ms or more (the median difference was 8 percent), and the first is given.
@@ -125,7 +133,12 @@ addition, `Semilattice-Op` and `Lattice-Op` at the Booleans), except at the
 multiplication of the integers: `Ring-Op` took 23 and 452 ms at six and eight
 factors, and `CommutativeRing-Op` 19 and 302 ms, against 25 ms each at eight
 with `--call-by-name`, and both were under 10 ms at the sealed views.  Every
-`own` probe was under 10 ms.
+`own` probe was under 10 ms.  The operations of the instances other than the
+rings are stuck on variables (`+` on the naturals and the integers, `++`, `∧`),
+so their figures show that a stuck operation costs nothing, not that every such
+structure is safe: a monoid or a lattice whose operations compute meets the same
+mechanism.  No sealed view is packaged for those structures; `Sealed` with
+`sealed-⊧` gives one.
 
 At the permutations of the standard library (`Probes.StdlibPermutations`,
 through `Group-Op`, S3), a product took 16, 25, 52, 157, 316 and 1,043 ms at
@@ -150,6 +163,41 @@ its pragma beside each figure:
 At the sealed view of the same subgroup (`Probes.SealedBaseline`, S1) every one
 of those probes was under 10 ms, the three lemmas with implicit elements
 included.
+
+## Moving between a group and its sealed view
+
+A move is a comparison at the group, so the cost above waits at the boundary.
+`Probes.Move` moves a product of k factors from the sealed view of S₃ × V₄ to
+the group, with the statement and the proof written in different ways
+(milliseconds, S5):
+
+| The group's side written with | The proof | 4 | 6 | 8 |
+| --- | --- | --- | --- | --- |
+| `Group-Op`'s own names (`own-lemma`) | `sealed-∙-cong-group`, every element given | under 10 | 18 | 34 |
+| `Group-Op`'s own names, the sealed side in an opening's names (`mixed-lemma`) | the same | under 10 | 14 | 23 |
+| `Group-Op`'s own names (`own-full`) | `sealed-∙-group`, `∙-cong` and `trans`, every element given | 19 | 49 | 94 |
+| `Group-Op`'s own names (`own-chain`) | the same steps, the elements of `trans` left to Agda | 122 | 1,034 | 9,505 |
+| the names of two openings (`opened-lemma`) | `sealed-∙-cong-group`, every element given | 114 | 712 | 6,316 |
+
+The two figures of seconds at eight factors come from copies of the module with
+that length added, one run each (the copy of `own-chain` used 3.7 GB of its
+4 GB heap, which is why the module stops at six).  With the names of two
+openings and the elements left to Agda, the three steps did not check at six
+factors: they left metavariables not solved (a copy, one run).  The module ran
+twice in S5, and the first run is given.  The two runs agreed within 3 percent
+on every row of 30 ms or more but `opened-lemma`, which took 65 and 478 ms at
+four and six factors in the second run.
+
+So the lemma with the group's side in `Group-Op`'s own names is the cheap move,
+and the sealed side may be written with any names.  The lemma is cheaper than
+its own three steps written out because those steps are checked once, in the
+lemma, at an arbitrary group.  The elements of `trans` matter as much as the
+names: left to Agda, they are found by unification at the group.
+
+At the sealed view itself the time of a comparison is in proportion to the
+length of the product (`Probes.SealedLength`, S5): two spellings of a product of
+sixteen factors took under 10 ms, of thirty-two factors 14 ms, and of
+sixty-four factors 30 ms.
 
 ## Where the cost comes from
 
@@ -203,6 +251,10 @@ operations that are module parameters, where nothing computes, was under 10 ms
 (`Placement.Parameters`).  The library's own bundle view of the group
 (`Placement.View`, two openings of `⟨ sym-group n ⟩ᵍᵖ`) took 955 ms at eight
 factors, as much as `Group-Op`, since its fields are `Group-Op`'s operations.
+The bundle view of the sealed view (`Placement.SealedView`, two openings of
+`⟨ Sealedᵍᵖ (sym-group n) ⟩ᵍᵖ`) took under 10 ms at six and at eight factors
+(S5, in which `View` took 757 ms at eight).  So a standard-library lemma is
+applied at the bundle view of the sealed view.
 
 ### The mechanism
 
@@ -318,8 +370,7 @@ script that came before it, as follows:
    group's construction.
 +  **The operations found by instance argument**, which makes no copies at all:
    writing a product of six factors in a term took 7,917 ms
-   (`Remedies.Instances`, S3), and a lemma for an arbitrary group leaves its
-   constraints not solved unless its instance is written out.
+   (`Remedies.Instances`, S3).
 +  **A statement given by a definition**, whose body Agda checks as a term:
    under 10 ms (`Remedies.Defined`), but every statement would need a name.
 +  **`--no-fast-reduce`** as a remedy: it removes the cost, but a module that
