@@ -41,6 +41,9 @@ identifiers:
     value: 10.5281/zenodo.5730533
     description: "The concept DOI, for every version: it resolves to the latest release."
   - type: doi
+    value: 10.5281/zenodo.25576196
+    description: "The DOI of version v3.1.0 (2026-12-23)."
+  - type: doi
     value: 10.5281/zenodo.24706697
     description: "The DOI of version v3.0.0 (2026-12-01)."
   - type: doi
