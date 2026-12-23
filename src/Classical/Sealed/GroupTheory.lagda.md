@@ -31,13 +31,19 @@ directions where both make sense, as follows:
    normal subgroup, nontriviality, simplicity, minimal normality) holds in one
    group exactly when it holds in the other.
 
-Two elements built from the operations of the two groups are equal but are not
-the same term, so a predicate on elements carries a property across only if it
-respects the equality, which the two groups share.  Where a lemma needs that
-hypothesis it takes it, and a subgroup supplies it by its field
-`respects`{.AgdaField}.  The rest of the lemmas need none: the predicates they
-move (the conjugate of a subset, the centralizer, the product of complexes) are
-stated up to the equality by their definitions.
+These lemmas never open the seal, so two elements built from the operations of
+the two groups are equal but are not the same term.  A lemma that applies a
+predicate on elements to such an element (`sealed-isNormal`{.AgdaFunction} and
+`sealed-normalRel`{.AgdaFunction}, with their converses) takes the hypothesis
+that the predicate respects the equality, which the two groups share, and a
+subgroup supplies it by its field `respects`{.AgdaField}.  The hypothesis comes
+from the closed seal, not from the mathematics: inside an `opaque` block with
+`unfolding sealed-interp` the two conjugates are equal by definition, and
+normality moves by the identity.  The other lemmas take no such hypothesis.
+Those on normal subgroups, minimal normal subgroups and simple groups take it
+from the subgroup, and the predicates the rest move (the conjugate of a subset,
+the centralizer, the product of complexes) are stated up to the equality by
+their definitions.
 
 Each lemma is stated with the names of the modules of
 `Classical/Structures/Group/` opened without arguments (`IsNormal 𝒢 B`, not the
