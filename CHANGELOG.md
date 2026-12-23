@@ -10,13 +10,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+---
+
+## [3.1.0] - 2026-12-23
+
+Version 3.1.0 adds sealed views of algebras, groups and rings, in which comparing two spellings of a product at a concrete group whose operations compute takes milliseconds where it took seconds, and it exports the identities of an arbitrary group that the coset lemmas are proved from.  It renames, changes and removes no public name, so a library that checks against 3.0.0 can move to 3.1.0 with no change, and the names deprecated in 3.0.0 stay, deprecated, until a later minor release.  The toolchain is that of 3.0.0, Agda 2.9.0 and standard-library 2.4.1, and a downstream library takes the flake at the tag `v3.1.0` as it took `v3.0.0`.
+
 ### Added
 
 +  **Sealed views, and the conversion-cost probes** (M1-24, #654).  `Setoid.Algebras.Sealed` defines the sealed view `Sealed 𝑨` of an algebra: the same domain, with the interpretation of every symbol behind `opaque`, isomorphic to `𝑨` by the identity (`Sealed-≅`) and satisfying the same identities (`sealed-⊧`, `unsealed-⊧`).  `Classical.Sealed` gives the sealed views of groups, rings and commutative rings (`Sealedᵍᵖ`, `Sealedʳᵍ`, `Sealedᶜʳᵍ`), with lemmas that each sealed operation agrees with the original, that a nested product moves between a group and its sealed view one factor at a time (`sealed-∙-cong-group`, and `sealed-⁻¹-cong-group` for an inverse), and that a subgroup of a group is a subgroup of its sealed view and back.  At a concrete group whose operations compute, comparing two spellings of a product takes time exponential in the number of factors (seconds at six factors of A₅); in the sealed view it takes under 10 ms.  The style guide's "Comparisons at a concrete structure" gives the rule, ADR-002 §1 (amendment v2.3) the cause, `make probes` checks the probes of `probes/` and prints their times (CI runs it after `make check`, for the checks alone), and `probes/flag-cost.sh` measures what a pragma flag (such as `--call-by-name`, the flag of Agda issue 4060) costs where the library computes.
++  **The identities inside the coset lemmas** (M3-14, #653).  `Classical.Structures.Group.Arithmetic`, which the barrel `Classical.Structures.Group` re-exports, defines the module `Group-Arithmetic 𝒢` over a group alone, with four identities of an arbitrary group, each stated in the operations of `Group-Op 𝒢` and taking its elements explicitly: `x\\y∙y\\z≈x\\z`, `x≈y⇒x\\y≈ε`, `gx\\gy≈x\\y` and `x//y∙y//z≈x//z`, where `x\\y` reads `x ⁻¹ ∙ y` and `x//y` reads `x ∙ y ⁻¹`.  They were steps in `where` clauses, which no other module could use, of the lemmas `∼-sym`, `∼-trans`, `≈⇒∼` and `∼-congˡ` of `Coset` (`Classical.Structures.Group.Cosets`) and `∼-sym` and `∼-trans` of `SubgroupRel` (`Classical.Structures.Group.Congruences`).  Those lemmas are now proved from them, and from the standard library's `⁻¹-anti-homo-\\` and `⁻¹-anti-homo-//` in place of two restatements, with their names, types and implicit arguments unchanged.
 
 ### Changed
 
++  **A deprecated name may be removed in a minor release** (#650).  The version numbers follow Semantic Versioning with one exception, which the opening of `CHANGELOG.md` and step 4 of the deprecation procedure in `docs/STYLE_GUIDE.md` now state: a name deprecated in one minor release may be removed in a later minor release, at the earliest the next one, and not only in a major release (decided 2026-12-01).  This release removes none.
 +  **The deprecation notices name no version for a removal** (M1-27, #662).  `3.1.0` removes no name deprecated in `3.0.0`, so the eight texts under `src/` that said a deprecated name or module would be removed in v3.1 now say that it will be removed in a later minor release: the message of the caret `_̂_`'s `WARNING_ON_USAGE` in `Setoid.Algebras.Basic`, with the module's footnote on it, and the deprecation notices of `Legacy.Base.Complexity`, `Legacy.Base.Complexity.Basic`, `Legacy.Base.Complexity.CSP`, `Legacy.Base.Functions.Transformers`, `Legacy.Base.Relations.Continuous` and `Legacy.Base.Varieties.Invariants`.  Where a notice said that the content is kept for one minor cycle, it says for at least one.
+
+### Fixed
+
++  **The unused-imports linter fails on a file it cannot read or write** (#651).  `scripts/python/unused_imports.py`, which `make unused-imports` runs, exits 2 when it cannot read a file, whatever its flags (`--exit-zero` and `--json` included), where before it went on as if the corpus were whole.  With `--fix` it writes nothing when any file cannot be read, since a name used only through a `syntax` notation declared in the unread file would have been removed as unused, and it exits 2 when it cannot write a file.
 
 ---
 
