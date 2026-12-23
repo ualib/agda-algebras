@@ -7,7 +7,7 @@ author: "the agda-algebras development team"
 
 ### <a id="constraint-satisfaction-problems">Constraint Satisfaction Problems</a>
 
-> **Deprecated**.  Canonical home is now [`Setoid.Complexity.CSP`](/Setoid/Complexity/CSP/), ported under #307 (M2-7c).  Importers will see `WARNING_ON_USAGE` warnings on `Constraint` and `CSPInstance`; migrate by replacing `Legacy.Base.Complexity.CSP` with `Setoid.Complexity.CSP` (signature parameter is unchanged).  See [`src/Legacy/Base/DEPRECATED.md`](../../DEPRECATED.md).  Removal is planned for v3.1.
+> **Deprecated**.  Canonical home is now [`Setoid.Complexity.CSP`](/Setoid/Complexity/CSP/), ported under #307 (M2-7c).  Importers will see `WARNING_ON_USAGE` warnings on `Constraint` and `CSPInstance`; migrate by replacing `Legacy.Base.Complexity.CSP` with `Setoid.Complexity.CSP` (signature parameter is unchanged).  See [`src/Legacy/Base/DEPRECATED.md`](../../DEPRECATED.md).  Removal is planned for a later minor release.
 
 This is the [Legacy.Base.Complexity.CSP][] module of the [Agda Universal Algebra Library][].
 

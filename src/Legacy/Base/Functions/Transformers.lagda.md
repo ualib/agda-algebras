@@ -9,7 +9,7 @@ author: "the agda-algebras development team"
 
 This is the [Legacy.Base.Functions.Transformers][] module of the [agda-algebras][] library.
 
-> **Deprecation notice (v3.0, #310)**.  This module has been relocated to [Examples.FunctionTypeBijections][].  The content here is retained for one minor-version cycle so v2.x consumers can migrate; it is scheduled for removal in v3.1.  Please update your imports to `open import Examples.FunctionTypeBijections`.
+> **Deprecation notice (v3.0, #310)**.  This module has been relocated to [Examples.FunctionTypeBijections][].  The content here is retained for at least one minor-version cycle so v2.x consumers can migrate; it is scheduled for removal in a later minor release.  Please update your imports to `open import Examples.FunctionTypeBijections`.
 
 Here we define functions for translating from one type to another.
 

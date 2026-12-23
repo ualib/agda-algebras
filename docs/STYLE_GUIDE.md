@@ -39,7 +39,7 @@ Five principles shape the specific rules below.  When a situation isn't covered 
 
 3.  **Proof terms are training data**.  Every definition, every lemma, every proof term is part of a corpus that downstream consumers will read.  Write with that in mind: small focused lemmas over large opaque ones; explicit type signatures over inferred ones; named helpers over `where`-clause one-offs; rich prose comments paired with formal statements.
 
-4.  **Cubical portability by construction**.  `Setoid/` is canonical for the current version (v3.0); `Cubical/` is the canonical long-term target (v4.0).  The Setoid-to-Cubical port should be mechanical, which means definitions in the canonical development should be stated in terms of the `Algebra` record's `Domain` equivalence; avoid Setoid-specific gadgets that have no Cubical analog.
+4.  **Cubical portability by construction**.  `Setoid/` is canonical for the current version (v3.x); `Cubical/` is the canonical long-term target (v4.0).  The Setoid-to-Cubical port should be mechanical, which means definitions in the canonical development should be stated in terms of the `Algebra` record's `Domain` equivalence; avoid Setoid-specific gadgets that have no Cubical analog.
 
 5.  **Document the mathematics, not just the code**.  A public definition's prose comment explains *what it means mathematically* and *when a mathematician would reach for it*, with citations to the literature where appropriate.  A comment that only restates the type signature in English fails the "why would I use this?" test.
 
