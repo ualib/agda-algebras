@@ -44,7 +44,9 @@ view.  Identities pass between the two by `sealed-⊧`{.AgdaFunction} and
 `sealed-⟦⟧`{.AgdaFunction}.  The classical structures have sealed views of their
 own, built from this one in the modules under `Classical/Sealed/`, which add
 what each structure needs: [Classical.Sealed.Group][], for instance, moves
-products and subgroups between a group and its sealed view.  Moving the value of
+products and subgroups between a group and its sealed view, and
+[Classical.Sealed.GroupTheory][] moves normality, normal subgroups and the rest
+of the group theory built from the operations.  Moving the value of
 an operation across, that is, proving that the operation applied in the algebra
 equals the same operation applied in the sealed view, is itself a comparison at
 the algebra, so the lemma that makes the move is given its elements explicitly.
