@@ -890,7 +890,7 @@ The sweep itself is mechanical: all 344 modules carry the one line `{-# OPTIONS 
 
 ---
 
-### Issue M1-17: Move to the released Agda 2.9.0 and standard-library 2.4.1 (#597)
+### Issue M1-17: Move to the released Agda 2.9.0 and standard-library 2.4.1 (#597, closed)
 
 **Labels**: `milestone-1-infra`
 
@@ -1050,6 +1050,8 @@ To accept a certificate, Agda needs only the Boolean `does (latticeCertOK? lc)`,
 
 Once nixpkgs packages Agda 2.9.0, the flake can return to one nixpkgs input on nixos-unstable supplying both, as its header's "Pinning Policy" says.  Until then the `agda` input costs every cold cache an Agda build from source (22 minutes on a 20-core workstation on 2026-11-24, including several of Agda's Haskell dependencies), and the projects that take their Agda from this flake inherit it.
 
+**With [#644]**, which exports the library with its interface files, built in Nix and pushed to the Cachix cache `formalverification`: returning to one nixpkgs input changes that package's derivation, as it changes the Agda environment's.  So CI builds and pushes a new package, and a downstream flake (agda-groups first) gets it from the cache only after moving its agda-algebras pin to a commit CI built.  Checked again on 2026-11-30: nixos-unstable at `e713fda5` (2026-11-28) has `agda.version` `2.8.0.2` and `agdaPackages.standard-library.version` `2.4.1`, so this issue still waits.
+
 ## Tasks
 
 +  [ ] Confirm that nixos-unstable packages Agda 2.9.0 (`nix eval --raw github:NixOS/nixpkgs/nixos-unstable#agda.version`) and that its standard library is 2.4.1 or a later 2.4.x.
@@ -1057,15 +1059,512 @@ Once nixpkgs packages Agda 2.9.0, the flake can return to one nixpkgs input on n
 +  [ ] `nix flake update nixpkgs`, which also moves the shell's Python, MkDocs and the rest; check that Material stays at its pinned version and that `make site-full` renders as before.
 +  [ ] Check from source (`rm -rf _build`, then `nix develop --command make check`) and again with `_build` kept; compare the `Checking` lines and the warnings by kind with [#597]'s findings.  nixpkgs built Agda 2.8.0 with the `debug` cabal flag, which the flake's `base` build lacks ([#598]), so read the flags `agda --version` prints, time the check under both binaries, and say which binary each figure is.
 +  [ ] Every file that names the `agda` input or says nixpkgs lacks Agda 2.9.0: README, `INSTALL.md` (the cache paragraph), `CONTRIBUTING.md`, the CI header, the CHANGELOG.
++  [ ] If [#644] has merged: the library package still builds with an interface for every module, CI pushes it, and `INSTALL.md`'s instructions for a downstream flake still hold.
 
 ## Acceptance criteria
 
 +  [ ] `flake.lock` has one nixpkgs input and no `agda` node.
 +  [ ] `nix develop --command make check` passes from source, locally and in CI, with the same `Checking` count as [#597] and no new warning kind.
 +  [ ] A second `make check` with `_build` kept checks nothing again.
++  [ ] If [#644] has merged, the library package's new store path is in `formalverification` after the push to `master`.
 
 [#597]: https://github.com/ualib/agda-algebras/issues/597
 [#598]: https://github.com/ualib/agda-algebras/pull/598
+[#644]: https://github.com/ualib/agda-algebras/issues/644
+
+---
+
+### Issue M1-21: Import each name from the module that defines it, never from a barrel (#643, closed)
+
+**Labels**: `enhancement`, `milestone-1-infra`, `ci`
+
+## Description
+
+[#603] kept slow modules out of barrels, since whatever a barrel imports is paid for by whoever imports the barrel.  The same holds one step further in.  A module of the library that imports a barrel for a few names makes every importer of that module check, in an empty build, the barrel's whole family, so even a small import can cost a downstream library much of this one.  The barrels stay, for the library's organization and its documentation (William, 2026-11-30); this issue makes the imports precise.
+
+**The rule** is as follows:
+
++  A module that is not a barrel imports each name from the module that defines it, and imports no barrel.  A barrel is what the style guide's "Barrels and slow modules" calls one: a module whose code defines nothing.
++  A barrel may import barrels, since that is organization.  The generated aggregators are exempt.
++  The frozen `Legacy/` tree is reported, not gated, as `make barrels` does for its barrels.
+
+**The size of the change**.  43 of the library's modules (36 of them outside `Legacy/`) do nothing but re-export others with `open import ... public`, and 343 import lines in 156 modules name one of them; outside `Legacy/`, 214 lines in 105 modules.  `make barrels`, whose definition of a barrel is the broader one, may count a few more.  CONTRIBUTING already asks for tight `using` clauses, so each name of such a line can be sent to the module that defines it.  `agda --html` shows that module: every name, those in a `using` clause included, links to its definition.
+
+**What it saves**, in an empty build (the modules checked when a fresh checkout imports one module), is as follows:
+
+| Importing | Today | With precise imports |
+|---|---|---|
+| `Classical.Structures.Group.Basic` | 91 modules, 7.2 s | 28 modules, 1.2 s |
+| `Examples.Classical.Groups.SymmetricGroup3` | 150 modules, 13.5 s | 33 modules, 1.4 s |
+| agda-groups' `Groups.Finite.Group` | 93 modules, 7.3 s | 32 modules, 1.5 s |
+| agda-groups' `Groups.Permutations.Symmetric` | 98 modules, 7.9 s | 38 modules, 2.2 s |
+
+In a downstream development that imports agda-groups' group theory, precise imports would take the module time of an empty build from 33.9 s to 26.6 s, all of it from barrel imports.  Eight barrels give nearly all of it (26.9 s), as follows: `Classical.Structures.Group` (4.2 s alone; 7 import lines name it, among them `Classical.Small.Structures.Group` and the examples of A₅, ℤ₃, V₄ and S₃), `Setoid.Congruences` and its `Certificates` (1.4 s each, overlapping), `Setoid.Subalgebras` and its `Subdirect`, `Setoid.Decompositions`, `Setoid.Homomorphisms` and `Setoid.Terms`.  `Overture`, named by 152 lines, costs 0.1 s.  The library's own `make check` checks every module through the aggregators, so it gains little; the gain is for whoever imports a module: a downstream library, an agda-mcp load, a scratch file.
+
+**How it was measured**, on 2026-11-30 at `66c324f8` (with agda-groups at `70789b8`).  The costs are the `--profile=modules` CPU seconds of an empty build on one laptop (Intel i9-12900H), summed over the modules each closure keeps; which modules each module uses comes from `agda --html`.  The times are from the fastest of four runs.  The others took 1.8 to 1.9 times as long throughout, with the same shares, so the module counts are the firmer figures, and the measurements before and after should be pinned to a performance core, as the style guide says.
+
+**Out of scope**: splitting a module along what its definitions use.  In the development above, `Classical.Structures.Group.Basic`'s monoid reduct brought in 9 modules (0.3 s) that its group did not need, and the unused parts of `Classical.Structures.Group.Congruences` and `Classical.Structures.Group.Complements` brought in 5 modules (0.3 s) and 1 (0.1 s).  That is a follow-up, if the measurements after this change show it is worth it.
+
+## Tasks
+
++  [ ] The rule, in the style guide's "Barrels and slow modules" and CONTRIBUTING's "Imports".
++  [ ] The gate: the rule in `make barrels` (`scripts/python/barrels.py` already finds the barrels and reads every import), with cases in `test_barrels.py`.
++  [ ] Every import of a barrel by a module outside `Legacy/` replaced by imports of the modules that define what it uses, each with a tight `using` clause.
++  [ ] The table above measured before and after, from an empty build, pinned to a performance core.
+
+## Acceptance criteria
+
++  [ ] `make barrels` passes on the library, and its cases show it failing on a module that imports a barrel and passing on a barrel that imports a barrel.
++  [ ] `make check` passes from an empty build, and the aggregators check the same modules as before.
++  [ ] The pull request gives the measurements before and after.
+
+[#603]: https://github.com/ualib/agda-algebras/issues/603
+
+---
+
+### Issue M1-22: Export the library with its interface files, built in Nix and served from Cachix (#644, closed)
+
+**Labels**: `enhancement`, `milestone-1-infra`, `nix`, `ci`
+
+## Description
+
+A downstream library takes agda-algebras as a flake input.  The Nix store is read-only, and Agda writes interface files beside a library's sources, so a downstream copies the sources out of the store and checks the modules it imports in every fresh checkout, and in CI whenever its cache of interface files misses.  agda-groups does this: a fresh checkout of it (at `70789b8`, on 2026-11-30) checks 161 agda-algebras modules before its own 33, 40.6 of the 56.4 s of its `make check` (two runs agreed).  A development that imports agda-groups pays for both libraries again: in one, they accounted for 172 of the 185 modules it checked, and about 70 percent of the time.
+
+**The proposal** (William, 2026-11-30): the flake exports the library with its interface files, built once per commit by Nix, and CI pushes it to the public Cachix cache `formalverification`, which already holds the Agda this flake builds.  A downstream flake then registers the package's `agda-algebras.agda-lib` in its libraries file, and Agda loads the interfaces instead of checking the modules.  agda-groups is to do the same for its own library, on this one.
+
+The points to settle are as follows:
+
++  **The package**: `packages.<system>.agda-algebras`, or another name.  It can be built, for instance, with nixpkgs' `agdaPackages.mkDerivation` from the package set that `mkAgdaPackages` makes, as the flake already builds the standard library, and `agda.withPackages` then gives an Agda environment that has it.
++  **Every module a downstream can import has its interface in the package**.  A module left out would be checked downstream, and its interface written into the store, which fails.  So the package checks both aggregators, `Legacy/` included, or says which modules it leaves out and why.
++  **The options**.  An interface built under options that a downstream check does not use is checked again, which also writes into the store.  So the build passes Agda no option that a downstream check would not, and a test checks a downstream module against the package with nothing written.
++  **The source filter**: the package depends only on `src/` and `agda-algebras.agda-lib`, so that a change to the documentation or the scripts reuses the cached package.
++  **CI**: the check job builds the package, and `cachix-action` pushes it with the token the job already has.  Record the package's build time and size on this issue; the job's limit is 30 minutes.
++  **Pins**: a downstream gets the cached package only if its derivation is the one CI built, that is, with its `agda-algebras` input at a commit CI built and its nixpkgs following agda-algebras' own, as agda-groups' flake has it.
++  **[#641]**: returning to one nixpkgs input changes the package's derivation too, and nothing here should make that harder.
++  **Documentation**: `INSTALL.md` and the README say how a downstream flake uses the package, with the line its libraries file needs.
+
+## Tasks
+
++  [ ] The package in `flake.nix`, with the header's "Library Resolution" updated.
++  [ ] A test that a downstream module loads every interface it needs from the package and writes nothing.
++  [ ] CI builds and pushes the package, and its build time and size are recorded here.
++  [ ] `INSTALL.md` and the README.
+
+## Acceptance criteria
+
++  [ ] `nix build .#agda-algebras` (or the chosen name) gives the library with an interface for every module it exports.
++  [ ] A scratch module that imports `Classical.Structures.Group.Basic`, checked against the package from an empty build, checks no module of the library.
++  [ ] After a push to `master`, the package's store path is in `formalverification`.
+
+[#641]: https://github.com/ualib/agda-algebras/issues/641
+
+---
+
+### Issue M1-23: Release v3.0.0: the changelog, the citation file, and the Zenodo record (#647, closed)
+
+**Labels**: `documentation`, `milestone-1-infra`
+
+## Description
+
+William decided on 2026-11-30 to release agda-algebras `v3.0.0` now, from `master` as it stands after [#645] (precise imports, [#643]) and [#646] (the library with its interface files as a Nix package, [#644]), rather than wait for every milestone of the 3.0 plan.  Later work ships as further releases: a change that keeps every public name working is a 3.x release, and the Cubical-canonical tree stays planned as 4.0 ([`docs/GITHUB_PROJECT.md`](https://github.com/ualib/agda-algebras/blob/master/docs/GITHUB_PROJECT.md)).
+
+The last release is `v.2.0.1` (2021-12-08), five years and the whole reconstruction ago.  Downstream libraries pin this repository by commit today (ualib/agda-lattices pins `66c324f8`); a tag gives them a stable, citable pin, and with [#644] a tag whose package CI has built and cached.
+
+What the release has to get right:
+
++  **The changelog**.  `CHANGELOG.md`'s section "[Unreleased]", headed as the 3.0 development, becomes the `3.0.0` section, dated, with a new empty "[Unreleased]" above it.  Some of its entries predate later work and no longer describe `master`: the "Nix flake" entry still says it pins Agda 2.8.0 and standard-library 2.3, where the flake now builds the released Agda 2.9.0 and standard-library 2.4.1 ([#642]).  The section needs reading against `master`, entry by entry, and a short summary at its head that a reader of the release page can take in at once.
++  **The citation file**.  `CITATION.cff` says `version: 2.0.1` with `doi: 10.5281/zenodo.5730534`, but that DOI is `v.2.0.0`'s record; `v.2.0.1`'s is `10.5281/zenodo.5765793`, and the concept DOI, which resolves to the latest version, is `10.5281/zenodo.5730533` (read from Zenodo's API on 2026-11-30).  It has no `abstract`, which Zenodo takes as the record's description.  Zenodo reads the file in the tagged tree, and drops `version`, `date-released`, `doi` and `identifiers` from the record, so the file is for readers of the repository and for citation tools.
++  **The README and `INSTALL.md`**.  The README's status note says to expect breaking changes until 3.0 is released.  Both should say how a downstream flake pins the release (`github:ualib/agda-algebras/v3.0.0`) and, after [#644], how it takes the cached package.
++  **The tag's name**.  The earlier tags are `v1.0`, `v.2.0.0` and `v.2.0.1`; `v3.0.0` follows the usual `vX.Y.Z` form.  William names it.
++  **Zenodo**.  The repository's Zenodo webhook dates from 2021; a GitHub link unused for years can fail a release with "401 Bad credentials", so William checks the Zenodo side before he publishes.
+
+## Tasks
+
++  [ ] The changelog: the `3.0.0` section, read against `master`, stale entries corrected, a summary at its head; an empty "[Unreleased]" above it.
++  [ ] The open issues that would rename or remove a public name (milestones 2 and 4, among others), listed with how each lands after `3.0.0`: a deprecation in a 3.x release, a removal only in 4.0, as the library's rule of deprecations over synonyms already has it.
++  [ ] `CITATION.cff`: `version`, `date-released`, an `abstract`, the concept DOI as `doi`, and the two version DOIs under `identifiers`; validated with `cffconvert`.
++  [ ] The README (status note, how to depend on the release) and `INSTALL.md`.
++  [ ] The proof that the release builds from nothing: a fresh clone at the release commit, `nix flake check` and `nix develop --command make check`.
++  [ ] The release notes, from the changelog's section, unwrapped (GitHub renders every newline of a release body).
++  [ ] A pull request with those texts, which leaves this issue open: the tag and the Zenodo record come after its merge.
++  [ ] William: the merge (a merge commit), the Zenodo check, the tag and the GitHub release on the merge commit.
++  [ ] After the release: the new version DOI in `CITATION.cff` on `master`, and this issue's findings comment.
+
+## Acceptance criteria
+
++  [ ] The tag `v3.0.0` names the merge commit of the release's pull request, and its GitHub release carries the changelog's `3.0.0` section as its notes.
++  [ ] Zenodo has archived it under the concept DOI `10.5281/zenodo.5730533`, with a version DOI of its own.
++  [ ] `nix develop --command make check` and `nix flake check` pass on a fresh clone at the tag.
++  [ ] No text in the tagged tree says the library pins Agda 2.8.0, a pre-release Agda 2.9.0, or a patched standard library as its current target (dated records excepted).
+
+## Out of scope
+
++  [#641] (one nixpkgs input), blocked until nixpkgs packages Agda 2.9.0: a 3.0.x release when it lands.
++  Any change to a module.
++  Moving downstream libraries to the tag, which each does by a pull request of its own.
+
+## Sizing
+
+One session of about two hours for the texts and the proofs, then William's merge, Zenodo check and publication.
+
+[#641]: https://github.com/ualib/agda-algebras/issues/641
+[#642]: https://github.com/ualib/agda-algebras/pull/642
+[#643]: https://github.com/ualib/agda-algebras/issues/643
+[#644]: https://github.com/ualib/agda-algebras/issues/644
+[#645]: https://github.com/ualib/agda-algebras/pull/645
+[#646]: https://github.com/ualib/agda-algebras/pull/646
+
+---
+
+### Issue M1-24: A product compared through two openings of Group-Op: at a concrete group the time doubles with each factor (#654, closed)
+
+**Labels**: `enhancement`, `milestone-1-infra`, `design-discussion`
+
+## Description
+
+Each module that opens `Group-Op 𝒢` gets its own copies of `_∙_`, `ε` and `_⁻¹`, and Agda sees that two copies are one operation only by unfolding both.  So when a lemma stated in one module is applied to a term stated in another, two spellings of one product are compared by unfolding.  In an arbitrary group that costs nothing: nothing computes, and both unfold to one neutral term.  At a group built from its operations (`setoidEqsToGroup`) the time roughly doubles with each factor of the product, where the same comparison through two openings of a standard-library bundle, on the same carrier and the same operations, stays flat.
+
+**The measurement**, in this library alone.  The permutations of the standard library (`Data.Fin.Permutation`) are made a group by `setoidEqsToGroup`, and a bundle (`Algebra.Bundles.Group`) with the same carrier, the same operations and the same `isGroup`.  For a variable predicate K, each probe takes a proof of `… ∈ K` written with one opening's product and returns it where the same membership with the other opening's product is expected (`three a b c p = p`).  The times are as follows:
+
+| Factors | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Through two openings of `Group-Op` | 12 ms | 21 ms | 41 ms | 103 ms | 215 ms | 758 ms |
+| Through two openings of the bundle | under 10 ms | under 10 ms | under 10 ms | under 10 ms | under 10 ms | under 10 ms |
+
+With agda-groups' Sym(n) in place of the standard library's permutations (a permutation there is two vectors and two proofs), the same two probes give the following:
+
+| Factors | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- |
+| Through two openings of `Group-Op` | 268 ms | 587 ms | 1,033 ms | 1,574 ms |
+| Through two openings of the bundle | under 10 ms | 18 ms | 34 ms | 53 ms |
+
+Measured on 2026-12-18 with Agda 2.9.0, the standard library 2.4.1, this library at v3.0.0 and agda-groups at `cf8c969`, by `agda --profile=definitions`, one run each.  "Under 10 ms" means that the profile did not list the definition.  The two modules are at the end; they import nothing but these libraries.
+
+**What it costs downstream**.  A subgroup of agda-groups' Sym(n) taken as a group is `setoidEqsToGroup` twice over.  There a product of five factors takes 18.6 s to compare, and `Coset.∼-congˡ` takes 13.0 s to apply ([agda-groups#58]).  Most of that is the proofs that agda-groups' permutations carry, which that issue takes; with those out of the comparison, the doubling above is what is left (28, 74 and 146 ms for three, four and five factors).
+
+**A reading of the cause, not tested**.  `Curry₂ f a b = f (pair a b)`, and the interpretation of `∙-Op` that `setoidEqsToGroup` builds is `a 0F · a 1F`.  So `x ∙ y` unfolds to `pair x y 0F · pair x y 1F`: until it is reduced, the place of each factor holds both factors, and a nested product doubles at each level.  Through a bundle's field, `x ∙ y` unfolds to `x · y`.
+
+**What this issue asks**.  To find where the time goes, and then one of the following:
+
++  the operations of a group built from its operations unfold to those operations without the doubling (in `Curry₂`, in the interpretation, or in `Group-Op`), with the probes as the measure;
++  or, if the encoding cannot give that, the rule that makes it harmless, written where contributors and users read it: a lemma is stated and proved for an arbitrary group and applied at a concrete one once, with its elements given; and a concrete group in which lemmas are applied keeps its operations from unfolding (`opaque`).  [agda-groups#58] measures the second: with opaque operations the same probes are under 40 ms at five factors, and they grow in proportion to the number of factors.
+
+The identities that a module needs in the meantime are [#653].
+
+<details>
+<summary><code>Scratch.StdlibPermutations</code>: the two openings at the standard library's permutations (this library and the standard library only)</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- Two openings of a group's operations, compared at one concrete group: the
+-- permutations of the standard library, as a group of agda-algebras and as
+-- a bundle of the standard library on the same carrier and operations.
+
+module Scratch.StdlibPermutations where
+
+open import Algebra.Bundles              using  () renaming ( Group to StdGroup )
+open import Data.Fin.Permutation         using  ( Permutation′ ; _⟨$⟩ʳ_ ; _⟨$⟩ˡ_ ; _∘ₚ_ ; flip
+                                                ; inverseˡ ; inverseʳ ; _≈_ )
+                                         renaming ( id to idₚ )
+open import Data.Nat.Base                using  ( ℕ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Binary.Bundles      using  ( Setoid )
+open import Relation.Binary.PropositionalEquality
+                                         using  ( refl ; sym ; trans ; cong )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+
+open import Classical.Bundles.Group           using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic  using  ( Group ; module Group-Op ; setoidEqsToGroup )
+
+-- The permutations of Fin n, equal when they agree at every point.
+perms : ℕ → Setoid 0ℓ 0ℓ
+perms n = record
+  { Carrier        = Permutation′ n
+  ; _≈_            = _≈_
+  ; isEquivalence  = record  { refl   = λ _ → refl
+                             ; sym    = λ p i → sym (p i)
+                             ; trans  = λ p q i → trans (p i) (q i) }
+  }
+
+-- The symmetric group, as a group of agda-algebras.
+sym-group : (n : ℕ) → Group 0ℓ 0ℓ
+sym-group n = setoidEqsToGroup (perms n) _∘ₚ_ idₚ flip
+  (λ {x} {y} {u} {v} p q i → trans (cong (u ⟨$⟩ʳ_) (p i)) (q (y ⟨$⟩ʳ i)))
+  (λ {x} {y} p i → trans  (cong (x ⟨$⟩ˡ_) (sym (inverseʳ y)))
+                          (trans (cong (x ⟨$⟩ˡ_) (sym (p (y ⟨$⟩ˡ i)))) (inverseˡ x)))
+  (λ a b c i → refl) (λ a i → refl) (λ a i → refl)
+  (λ a i → inverseʳ a) (λ a i → inverseˡ a)
+
+-- The same carrier and operations, as a bundle of the standard library.
+native : (n : ℕ) → StdGroup 0ℓ 0ℓ
+native n = record  { Carrier = Permutation′ n ; _≈_ = _≈_ ; _∙_ = _∘ₚ_ ; ε = idₚ ; _⁻¹ = flip
+                   ; isGroup = StdGroup.isGroup ⟨ sym-group n ⟩ᵍᵖ }
+
+-- Through agda-algebras' operations.
+module Encoded {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
+  module O₁ = Group-Op (sym-group n)
+  module O₂ = Group-Op (sym-group n)
+  private C = Permutation′ n
+
+  two : (a b : C) → a O₁.∙ b ∈ K
+    → a O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K
+    → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  six : (a b c d e f : C) → ((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f ∈ K
+    → ((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f ∈ K
+  six a b c d e f p = p
+
+  seven : (a b c d e f g : C) → (((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g ∈ K
+    → (((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g ∈ K
+  seven a b c d e f g p = p
+
+  eight : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
+    → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
+  eight a b c d e f g h p = p
+
+-- Through the bundle's fields.
+module Native {n : ℕ} (K : Pred (Permutation′ n) 0ℓ) where
+  module O₁ = StdGroup (native n)
+  module O₂ = StdGroup (native n)
+  private C = Permutation′ n
+
+  two : (a b : C) → a O₁.∙ b ∈ K
+    → a O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K
+    → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  six : (a b c d e f : C) → ((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f ∈ K
+    → ((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f ∈ K
+  six a b c d e f p = p
+
+  seven : (a b c d e f g : C) → (((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g ∈ K
+    → (((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g ∈ K
+  seven a b c d e f g p = p
+
+  eight : (a b c d e f g h : C) → ((((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f) O₁.∙ g) O₁.∙ h ∈ K
+    → ((((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f) O₂.∙ g) O₂.∙ h ∈ K
+  eight a b c d e f g h p = p
+```
+
+</details>
+
+<details>
+<summary><code>Scratch.Encoding</code>: the same at agda-groups' Sym(n) (needs agda-groups)</summary>
+
+```agda
+{-# OPTIONS --without-K --exact-split --safe #-}
+
+-- Two openings of a group's operations, compared at agda-groups' Sym(n): as
+-- a group of agda-algebras, and as a bundle of the standard library on the
+-- same carrier and operations.
+
+module Scratch.Encoding where
+
+open import Algebra.Bundles              using  () renaming ( Group to StdGroup )
+open import Data.Nat.Base                using  ( ℕ )
+open import Level                        using  ( 0ℓ )
+open import Relation.Unary               using  ( Pred ; _∈_ )
+
+open import Classical.Bundles.Group           using  ( ⟨_⟩ᵍᵖ )
+open import Classical.Structures.Group.Basic  using  ( module Group-Op )
+
+open import Groups.Permutations.Symmetric  using  ( symGroup ; Perm ; _∘ₚ_ ; idₚ ; _⁻¹ ; _≈_ )
+
+-- The carrier and operations of Sym(n), as a bundle of the standard library.
+native : (n : ℕ) → StdGroup 0ℓ 0ℓ
+native n = record  { Carrier = Perm n ; _≈_ = _≈_ ; _∙_ = _∘ₚ_ ; ε = idₚ ; _⁻¹ = _⁻¹
+                   ; isGroup = StdGroup.isGroup ⟨ symGroup n ⟩ᵍᵖ }
+
+-- Through agda-algebras' operations.
+module Encoded {n : ℕ} (K : Pred (Perm n) 0ℓ) where
+  module O₁ = Group-Op (symGroup n)
+  module O₂ = Group-Op (symGroup n)
+  private C = Perm n
+
+  two : (a b : C) → a O₁.∙ b ∈ K
+    → a O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K
+    → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  six : (a b c d e f : C) → ((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f ∈ K
+    → ((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f ∈ K
+  six a b c d e f p = p
+
+-- Through the bundle's fields.
+module Native {n : ℕ} (K : Pred (Perm n) 0ℓ) where
+  module O₁ = StdGroup (native n)
+  module O₂ = StdGroup (native n)
+  private C = Perm n
+
+  two : (a b : C) → a O₁.∙ b ∈ K
+    → a O₂.∙ b ∈ K
+  two a b p = p
+
+  three : (a b c : C) → (a O₁.∙ b) O₁.∙ c ∈ K
+    → (a O₂.∙ b) O₂.∙ c ∈ K
+  three a b c p = p
+
+  four : (a b c d : C) → ((a O₁.∙ b) O₁.∙ c) O₁.∙ d ∈ K
+    → ((a O₂.∙ b) O₂.∙ c) O₂.∙ d ∈ K
+  four a b c d p = p
+
+  five : (a b c d e : C) → (((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e ∈ K
+    → (((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e ∈ K
+  five a b c d e p = p
+
+  six : (a b c d e f : C) → ((((a O₁.∙ b) O₁.∙ c) O₁.∙ d) O₁.∙ e) O₁.∙ f ∈ K
+    → ((((a O₂.∙ b) O₂.∙ c) O₂.∙ d) O₂.∙ e) O₂.∙ f ∈ K
+  six a b c d e f p = p
+```
+
+</details>
+
+## Tasks
+
++  [ ] The two probe modules kept with this library's measurements
++  [ ] The reading above confirmed or refuted
++  [ ] The probes at this library's own concrete groups: the table groups (`Classical.Structures.Group.TableGroup`), products, powers and wreath products (`Product`, `Power`, `Wreath`), and the A₅ of `Examples.Classical.Groups.AlternatingGroup5`
++  [ ] One probe for each other structure with an operations module (`Monoid-Op`, `Ring-Op`, `Lattice-Op` and the rest), at one concrete instance
++  [ ] The change, or the rule in the style guide, with the probes timed again
+
+## Acceptance criteria
+
++  [ ] At every number of factors measured, the probes through `Group-Op` take at most three times what they take through the bundle; or the rule is written, with the reason the encoding cannot do better
++  [ ] `make check` passes from an empty build, and takes no longer than before
+
+[#653]: https://github.com/ualib/agda-algebras/issues/653
+[agda-groups#58]: https://github.com/ualib/agda-groups/issues/58
+
+---
+
+### Issue M1-25: Sealed structures by default: an inventory of what evaluates through the operations, then the decision (#657)
+
+**Labels**: `enhancement`, `milestone-1-infra`, `design-discussion`
+
+## Description
+
+[#654] found that at a concrete structure whose operations compute, Agda compares two spellings of one product by reducing both, in time exponential in the number of factors (seconds at six factors of A₅, a 4 GB heap exhausted at eight), and the library met it with opt-in *sealed views*: `Setoid.Algebras.Sealed` and `Classical.Sealed`, a structure on the same setoid with its operations behind `opaque`, in which every such comparison takes under 10 ms.  A development computes in the structure and applies lemmas in its sealed view.  This issue weighs the next step that William asked to have weighed: whether the builders (`setoidEqsToGroup`, `eqsToGroup` and their siblings for the other structures) should return sealed structures by default, with a transparent twin for computation, so that a concrete structure is protected without its user knowing to seal it.
+
+**What it would cost** is not known, and finding out is the first task.  Every concrete structure's operations would stop unfolding, so whatever evaluates through them would move to the transparent twin: the `refl` proofs and `from-yes` decisions of `Examples`, A₅'s certificates, `TableGroup`'s subgroup decisions, and, downstream, agda-groups' symmetric groups and tables.  The public definitions would change how they unfold, so the deprecation policy applies.
+
+**A flag to weigh beside it**.  [#658] measured `--call-by-name`, the flag that [agda/agda#4060] added for the same mechanism.  In a module's own pragma it removes the cost (two spellings of an eight-factor product of permutations, 1,011 ms to 14 ms; the move of an eight-factor product from the sealed view back to the group, 13.2 s to 14 ms), and the two A₅ modules check in about the same time with it.  In every module's pragma it stalls `make check`: stopped after 61 minutes, against 79 s without it, most of them in `Setoid.Congruences.Certificates.Lattice`.  ADR-002 rules the flag out across the library and leaves open whether a module that applies lemmas at a concrete structure carries it, beside the sealed view; this issue decides that too.
+
+## Tasks
+
++  [ ] An inventory of every place in this library that evaluates through the operations of a structure built by a builder (a `refl` or a decision whose reduction passes through `Group-Op`, `Ring-Op` and the rest), with the module, the definition and what it computes
++  [ ] The same for agda-groups, or a note from its maintainers
++  [ ] A prototype of one builder returning a sealed structure and its transparent twin, with `make check` and `make probes` timed against `master` in one sitting
++  [ ] Whether a module that applies lemmas at a concrete structure carries `--call-by-name` in its pragma, beside the sealed view or in place of a sealed default, with that module's check and the probes timed both ways in one sitting
++  [ ] The decision, with ADR-002 amended if the default changes
+
+## Acceptance criteria
+
++  [ ] The inventory is in the issue or a linked note, and William has decided whether sealing becomes the default, and whether `--call-by-name` belongs in the pragma of such a module
++  [ ] If it does, `make check` passes from an empty build with every `opened` probe of `Probes.ConcreteGroups`, `Probes.A5` and `Probes.Structures` under 10 ms, and the deprecation cycle is in `CHANGELOG.md`
+
+[#654]: https://github.com/ualib/agda-algebras/issues/654
+[#658]: https://github.com/ualib/agda-algebras/pull/658
+[agda/agda#4060]: https://github.com/agda/agda/issues/4060
+
+---
+
+### Issue M1-26: Release v3.1.0: the sealed views, the coset identities, and the changelog (#660)
+
+**Labels**: `documentation`, `milestone-1-infra`
+
+## Description
+
+`v3.0.0` (2026-12-01, [#647]) is the release that downstream libraries pin, ualib/agda-groups and ualib/agda-lattices among them, each at the tag.  Two changes on `master` since then are for those libraries, and a library can only get them from a release:
+
++  **The coset identities** ([#653], merged in [#655]): `Classical.Structures.Group.Arithmetic` exports the identities inside `Coset`'s lemmas with explicit elements, so a library that restated them can import them.
++  **The sealed views** ([#654], in [#658], open).  `Setoid.Algebras.Sealed` is the view of an algebra on the same setoid with its interpretation behind `opaque`.  `Classical.Sealed` gives the views of a group, a ring and a commutative ring, with the lemmas that move products, subgroups and decidable subgroups between a group and its view.  The pull request also adds the probes of `probes/` with `make probes`, and the rule of `docs/STYLE_GUIDE.md` that a lemma is stated in the names of the module that defines its operations, never through two openings of that module.  ualib/agda-groups is waiting for it: [agda-groups#66] moves that library's pin to the release that has the sealed views, so that it can apply lemmas at its concrete groups through them.
+
+This issue makes that release, `v3.1.0`.  Both changes add names and change none, so a minor release fits them.  [#650] stated that a minor release may also remove a name deprecated in an earlier one, and this release must decide whether to.
+
+The release has to settle the following:
+
++  **What it waits for**.  [#658] merges first.  [#659] (normal subgroups across the seal) and [#656] (a deprecation cycle for the group lemmas that restate the standard library) are open.  Each goes in if it merges before the cut, or waits for the next release.  William decides.
++  **The deprecations of `3.0.0`**.  The bracket projections `∣_∣` and `∥_∥`, the caret `_̂_`, and the `Legacy.Base` names that have canonical homes have been deprecated since `3.0.0`.  On `master`, `git grep -c WARNING_ON_USAGE` counts 119 lines in 19 files under `src/`, 115 of them in `Legacy/Base/`.  The deprecation policy (`docs/STYLE_GUIDE.md`) allows their removal in `3.1.0` at the earliest.  But `3.0.0`'s changelog retains the bracket projections "so that `Legacy/` keeps compiling", and a removal breaks every downstream module that still uses the name.  If the release removes none, every pin can move to `3.1.0` with no change.  If it removes some, `Legacy/` must be migrated first and each downstream library checked against the result.  William decides.
++  **The changelog**.  The "[Unreleased]" section is empty on `master`: [#650] (the policy above), [#651] (the unused-imports linter fails on a file it cannot read or write) and [#655] added no entry.  [#658] adds its own.  The `3.1.0` section needs an entry for each, read against `master`, and a summary at its head.
++  **The citation file, the README and `INSTALL.md`**.  `CITATION.cff` needs a new `version` and `date-released`.  The README's citation section names `v3.0.0` as the current release, with its BibTeX entry, and `INSTALL.md`'s example pin is `github:ualib/agda-algebras/v3.0.0`.  Zenodo assigns the new version DOI when the release is published, under the concept DOI `10.5281/zenodo.5730533`.
++  **A library that depends on both agda-algebras and agda-groups**, and has agda-groups take its own agda-algebras, can move to `3.1.0` only with an agda-groups commit that checks against `3.1.0`, so the two pins move together.
+
+## Tasks
+
++  [ ] The scope, by William's word: [#658] merged; [#659] and [#656] in, or left for the next release
++  [ ] The deprecations, by William's word: which names `3.1.0` removes, if any; for each removed name, `Legacy/` migrated and the downstream libraries checked against the result
++  [ ] The changelog: the `3.1.0` section, an entry for each change since `3.0.0` read against `master`, and a summary at its head; an empty "[Unreleased]" above it
++  [ ] `CITATION.cff` (`version`, `date-released`), validated with `cffconvert`; the README's citation section and `INSTALL.md`'s pin
++  [ ] The proof that the release builds from nothing: a fresh clone at the release commit, then `nix flake check`, `nix develop --command make check` and `make probes`
++  [ ] The release notes, from the changelog's section, unwrapped (GitHub renders every newline of a release body)
++  [ ] A pull request with those texts, which leaves this issue open: the tag and the Zenodo record come after its merge
++  [ ] William: the merge (a merge commit), the Zenodo check, the tag `v3.1.0` and the GitHub release on the merge commit
++  [ ] After the release: the new version DOI in `CITATION.cff` and the README on `master`, the package checked in the `formalverification` cache by the tag, and this issue's findings comment
+
+## Acceptance criteria
+
++  [ ] The tag `v3.1.0` names the merge commit of the release's pull request, and its GitHub release carries the changelog's `3.1.0` section as its notes
++  [ ] Zenodo has archived it under the concept DOI `10.5281/zenodo.5730533`, with a version DOI of its own
++  [ ] `nix flake check`, `nix develop --command make check` and `make probes` pass on a fresh clone at the tag
++  [ ] The `formalverification` cache serves the package at the tag
+
+## Out of scope
+
++  Moving the downstream libraries to the tag, which each does by a pull request of its own ([agda-groups#66] for agda-groups).
++  [#657] (sealed structures by default), an inventory and then a decision, for a later release.
++  [#641] (one nixpkgs input), blocked until nixpkgs packages Agda 2.9.0.
+
+## Sizing
+
+As for [#647]: one session of about two hours for the texts and the proofs, then William's merge, Zenodo check and publication.
+
+[#641]: https://github.com/ualib/agda-algebras/issues/641
+[#647]: https://github.com/ualib/agda-algebras/issues/647
+[#650]: https://github.com/ualib/agda-algebras/pull/650
+[#651]: https://github.com/ualib/agda-algebras/pull/651
+[#653]: https://github.com/ualib/agda-algebras/issues/653
+[#654]: https://github.com/ualib/agda-algebras/issues/654
+[#655]: https://github.com/ualib/agda-algebras/pull/655
+[#656]: https://github.com/ualib/agda-algebras/issues/656
+[#657]: https://github.com/ualib/agda-algebras/issues/657
+[#658]: https://github.com/ualib/agda-algebras/pull/658
+[#659]: https://github.com/ualib/agda-algebras/issues/659
+[agda-groups#66]: https://github.com/ualib/agda-groups/issues/66
 
 <!-- END GENERATED: milestone-1 -->
 
@@ -1726,6 +2225,26 @@ The exercise uses the bare-types relational-structures API (relational signature
 +  Parent — #304 (M2-8)
 +  Sibling — M2-8b
 +  M3-1 — #260
+
+---
+
+### Issue M2-9: Setoid.Complexity.CSP: relational structures, CSP as a homomorphism problem, and setoid domains (#652)
+
+**Labels**: `milestone-2-consolidation`, `design-discussion`
+
+`Setoid.Complexity.CSP` (at v3.0.0) defines `Constraint` and `CSPInstance`.  Its prose defines CSP(𝒜) for a relational structure 𝒜 as a homomorphism problem: an instance is a structure in the signature of 𝒜, and a solution is a homomorphism into 𝒜.  The records formalize something else, a constraint network: domains given per variable, as algebras, and constraint relations with no fixed template.  The Setoid tier has no relational structures or homomorphisms (they exist only in `Legacy.Base.Structures`), so the prose's definition cannot yet be stated there.  The module has had no review beyond its author's.
+
+Proposed, as follows:
+
+1.  **Relational structures in the Setoid tier**: a signature of relation symbols with arities (or the mixed signatures of `Legacy.Base.Structures`), structures that interpret each symbol as a relation on a setoid that respects its equivalence, and homomorphisms (setoid maps that preserve every relation), with identity and composition.
+2.  **CSP(𝒜) as the prose defines it**: for a structure 𝒜, the instances are structures in its signature, and the solutions are homomorphisms into 𝒜.
+3.  **The constraint-network view, kept**, with per-variable domains as setoids rather than algebras (an instance needs no operations), and the translation between the two views proved at the level of solutions: an instance of CSP(𝒜) as a network whose constraint relations are those of 𝒜, and back.
+4.  **Relations that respect the equivalence**: a constraint's relation respects its domains' equivalence (`Π-Respects-Rel`), as a field or as a hypothesis where it is used, and `isSolution` is stable under pointwise-equivalent assignments.
+5.  **A review of the prose**: the theorem attributed to Jeavons and the sentence "Clearly ... is the set 𝖲 (𝖯fin 𝑨(R))", each with a reference; and the level ι, which the constraint index and the arity share.
+
+Out of scope: the Galois connection for a finite domain, the dichotomy theory, and finite or decidable representations of instances, which belong downstream (as decided when Milestones 7 and 9 closed).
+
+Compatibility: within the library only `Setoid.Complexity` and the legacy copy `Legacy.Base.Complexity.CSP` use these records (checked at v3.0.0).  Changing the domain type of `CSPInstance` breaks downstream users, so the release notes should say so, or the present record could stay beside the new one for a release.
 
 <!-- END GENERATED: milestone-2 -->
 
@@ -2493,6 +3012,127 @@ This issue is about maps between free lattices.  A *solution* of a congruence `�
 [#589]: https://github.com/ualib/agda-algebras/issues/589
 [#590]: https://github.com/ualib/agda-algebras/issues/590
 [#591]: https://github.com/ualib/agda-algebras/issues/591
+
+---
+
+### Issue M3-14: The identities inside Coset's lemmas, exported with explicit elements (#653, closed)
+
+**Labels**: `enhancement`, `milestone-3-classical`
+
+## Description
+
+`Classical.Structures.Group.Cosets` proves four identities of an arbitrary group in `where` clauses of its module `Coset`, where no other module can use them.  They are as follows:
+
++  `inv-eq : (x ⁻¹ ∙ y) ⁻¹ ≈ y ⁻¹ ∙ x`, in `∼-sym` (the standard library's `⁻¹-anti-homo-\\`, which states it with its left division);
++  `prod-eq : (x ⁻¹ ∙ y) ∙ (y ⁻¹ ∙ z) ≈ x ⁻¹ ∙ z`, in `∼-trans`;
++  `unit-eq : x ⁻¹ ∙ y ≈ ε`, for `x ≈ y`, in `≈⇒∼`;
++  `transl-eq : (g ∙ x) ⁻¹ ∙ (g ∙ y) ≈ x ⁻¹ ∙ y`, in `∼-congˡ`.
+
+**Why export them**.  A module that works with memberships x⁻¹y ∈ H needs exactly these, and at a group whose operations compute it cannot take the coset lemmas in their place.  In agda-groups' Sym(n), `∼-sym`, `∼-trans` and `∼-congˡ` do not check with their elements implicit (Agda leaves constraints on the elements unsolved), and in a subgroup of Sym(n) taken as a group they take 3.3 s, 5.8 s and 13.0 s ([agda-groups#58], with the module that measures it).  An identity proved in an arbitrary group and applied to named elements costs nothing measurable there.  In a downstream development, the two definitions that needed them took 0.2 s and 0.1 s with identities of its own, 7.8 s and 4.6 s with `Coset`'s lemmas given their elements, and 11 s to 15 s with the elements implicit; so the development proved the identities again.  [#654] is about that cost itself.  This issue is the part that can be done at once, and it changes no type.
+
+**The proposal** is as follows:
+
++  The four identities as lemmas of a module over a group alone (`(𝒢 : Group α ρ)`, no subgroup among its parameters), stated with the operations of `Group-Op 𝒢` and with every element explicit; `Coset` proves its four lemmas from them.
++  The same sweep over the other modules of `Classical.Structures.Group`: an identity of groups proved in a `where` clause, which another module could use, moves beside these four.
++  A sentence in `Coset`'s prose: its lemmas leave their elements implicit, and at a group whose operations compute the elements may have to be given (`∼-sym {x} {y}`), as [#360] found for `V-expa`.
+
+## Tasks
+
++  [ ] The module and its four identities, and `Coset` rewritten over them with the types of its lemmas unchanged
++  [ ] The sweep, with the list of what moved in the pull request
++  [ ] The sentence in `Coset`
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build, and no importer of `Coset` changes
++  [ ] The identities are imported without a subgroup: the module that states them takes a group and nothing else
+
+[#360]: https://github.com/ualib/agda-algebras/issues/360
+[#654]: https://github.com/ualib/agda-algebras/issues/654
+[agda-groups#58]: https://github.com/ualib/agda-groups/issues/58
+
+---
+
+### Issue M3-15: Group lemmas that restate the standard library: a deprecation cycle (#656)
+
+**Labels**: `enhancement`, `milestone-3-classical`
+
+## Description
+
+The sweep of [#653] (pull request [#655]) and its review found lemmas in the group modules that are the standard library's lemmas under other names, and two general facts of groups held where no other module can use them.  Under "one canonical form per concept", each should become the standard library's lemma, applied at the bundle view `⟨ 𝒢 ⟩ᵍᵖ`, or move to a module over a group alone; an exported name needs a deprecation cycle.  They are the following.
+
+**Exported by `GroupCongruences` in `Classical.Structures.Group.Congruences`**, used in `Congruences`, `PowerCollapse` and `NormalClosure` (agda-groups at `cf8c969` uses none of them):
+
++  `≈→∙⁻¹≈ε : ∀ {x y} → x ≈ y → x ∙ y ⁻¹ ≈ ε` is the standard library's `x≈y⇒x∙y⁻¹≈ε`, with the same implicit elements;
++  `∙⁻¹≈ε→≈ : ∀ {x y} → x ∙ y ⁻¹ ≈ ε → x ≈ y` is `x∙y⁻¹≈ε⇒x≈y`, whose elements are explicit, so each use gains its two elements;
++  `∙⁻¹∙ : ∀ x y → x ∙ y ⁻¹ ∙ y ≈ x` is `//-rightDividesˡ y x`;
++  `∙ε⁻¹ : ∀ x → x ∙ ε ⁻¹ ≈ x` is the loop property `x//ε≈x`, which `Algebra.Properties.Group` does not re-export; `import Algebra.Properties.Loop as LoopProperties` and `open LoopProperties (GroupProperties.loop ⟨ 𝒢 ⟩ᵍᵖ) using ( x//ε≈x )` reach it.
+
+**Private, or bound in a `where` clause**, replaceable at once, are the following:
+
++  `IndexAction`'s `conj-slide : ∀ g x → (x ^ g) ∙ g ≈ g ∙ x` and `Complements`' `swapʳ : ∀ b n → n ^ b ∙ b ≈ b ∙ n` are both instances of `//-rightDividesˡ`: `conj-slide g x` is `//-rightDividesˡ g (g ∙ x)` and `swapʳ b n` is `//-rightDividesˡ b (b ∙ n)` (`swapˡ`, beside `swapʳ`, is its mirror);
++  `RegularAction`'s `ε⁻¹∙ : (a : 𝕌[ 𝑮 ]) → ε ⁻¹ ∙ a ≈ a` is the loop property `ε\\x≈x`, reached the same way;
++  `Classical.Interpretations.Maltsev`'s `mal-lhsᵍ : ∀ a b → a ∙ (a ⁻¹ ∙ b) ≈ b`, in a `where` clause of `red`, is `\\-leftDividesˡ a b`.
+
+A scratch module checked each of these five routes at an arbitrary group (exit 0).
+
+**General facts of groups in a module no other use can open**: `Wreath`'s `CoreFreeness.conj-fix→comm : ∀ {a b} → b ^ a ≈ b → a ∙ b ≈ b ∙ a` and `inv-conj→comm : ∀ {d} → (∀ a → d ∙ a ⁻¹ ≈ a ∙ d) → ∀ p q → p ∙ q ≈ q ∙ p` hold in any group, but `CoreFreeness` takes a decidable equality of indices, a centerless base group and a faithful action among its parameters.
+
+**Prose**: the sentence on future derived results in `Classical.Properties`, and its twin in ADR-002 § 10, gives as examples the uniqueness of inverses in a group and `0 · x ≈ 0` in a ring.  The standard library proves both: `inverseˡ-unique` and `inverseʳ-unique` in `Algebra.Properties.Group`, and `zeroˡ`, derived in the ring structures of `Algebra.Structures`.
+
+## Tasks
+
++  [ ] Deprecate `≈→∙⁻¹≈ε`, `∙⁻¹≈ε→≈`, `∙⁻¹∙` and `∙ε⁻¹` with `WARNING_ON_USAGE` pragmas that name the standard library's lemmas, and move the library's own uses to those lemmas.
++  [ ] Replace `conj-slide`, `swapʳ`, `ε⁻¹∙` and `mal-lhsᵍ` by the standard library's lemmas.
++  [ ] Move `conj-fix→comm` and `inv-conj→comm` to a module over a group alone (`Classical.Structures.Group.Arithmetic` or `Classical.Structures.Group.Conjugation`), and have `CoreFreeness` apply them.
++  [ ] Replace the two examples of future derived results with ones the standard library does not prove, or drop them.
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build, and agda-groups checks unchanged.
++  [ ] No module of the library uses the four deprecated names, and the private copies are gone.
+
+[#653]: https://github.com/ualib/agda-algebras/issues/653
+[#655]: https://github.com/ualib/agda-algebras/pull/655
+
+---
+
+### Issue M3-16: Normal subgroups moved between a group and its sealed view (#659)
+
+**Labels**: `enhancement`, `milestone-3-classical`
+
+## Description
+
+[#658] adds sealed views of groups and rings (`Classical.Sealed`): the same structure on the same setoid, with its operations behind `opaque`, so that a module that applies lemmas at a concrete group does not pay for comparisons that grow exponentially in the length of a product.  A development computes in the group `𝒢` and applies lemmas in its sealed view `Sealedᵍᵖ 𝒢`, and `Classical.Sealed.Group` gives what it needs to move between the two: each operation, a nested product one factor at a time, and a subgroup with the same predicate.  Normality has no such lemma.  `IsNormal` in the sealed view is stated with the sealed operations, so a development that knows a subgroup of `𝒢` to be normal (by a decision in `𝒢`, say) cannot use that fact in the sealed view without proving it again there or opening the seal.  The module's prose and the style guide's rule for sealed views both say that this lemma is missing.
+
+**The proposal** is as follows:
+
++  Conjugation moves: the conjugate `x ^ g` in the sealed view agrees with the conjugate in `𝒢`.  The lemma is stated at the arbitrary group with `g` and `x` explicit, and with the side of `𝒢` written in `Group-Op`'s own names, as the other lemmas of `Classical.Sealed.Group` are, since a move is itself a comparison at `𝒢`.
++  Normality moves both ways, for a predicate that respects the equality: `IsNormal` in `𝒢` gives `IsNormal` in the sealed view, and back.  The two conjugates are equal but are not the same term, so the respect hypothesis is needed; a subgroup supplies it.
++  Normal subgroups move both ways with the same predicate, as subgroups do with `sealed-subgroup` and `unsealed-subgroup`, in both of the library's forms: the Σ-type `NormalSubgroup` of `Classical.Structures.Group.Congruences`, and the record `IsNormalSubgroup` of `Classical.Structures.Group.MinimalNormal`, which `IsSimple` quantifies over.
++  The other definitions of `Classical.Structures.Group` that are built from the operations are listed, each with a transfer lemma or the reason it needs none.  These include the centralizer `C[_]`, `Commutes` and the commutator, the product of complexes, the coset relation, the normal closure and core, minimal normal subgroups, and `IsSimple`.  A definition built from subgroups alone may move by the subgroup lemmas.
+
+For rings, the operations are all there is to move: the library defines no subring or ideal.
+
+**Where the lemmas go** is to be measured.  `NormalSubgroup` is defined in `Classical.Structures.Group.Congruences` and `IsNormalSubgroup` in `Classical.Structures.Group.MinimalNormal`, so the lemmas may belong in a module of their own beside `Classical.Sealed.Group`, if importing that module would make `Classical.Sealed.Group` slower to check.
+
+**Order**.  This starts after [#658] merges, since the sealed views are on its branch.  It does not wait for [#657].  If the builders come to return sealed structures by default, these are still the lemmas that carry a fact computed in the transparent twin over to the sealed structure.
+
+## Tasks
+
++  [ ] The conjugation lemma, and the transfers of `IsNormal`, `NormalSubgroup` and `IsNormalSubgroup` both ways, in `Classical.Sealed.Group` or a module beside it, with the import cost of each placement measured
++  [ ] The list of the other definitions, in the pull request, with a transfer lemma for each that needs one
++  [ ] A probe in `probes/`, beside `Probes.Move`: a normal subgroup of S₃ × V₄ moved to the sealed view and back, with `sealed-subgroup` measured at the same group as the baseline
++  [ ] The prose of `Classical.Sealed.Group` and the rule "Apply lemmas in the sealed view" of `docs/STYLE_GUIDE.md` (which says that normality and the other predicates built from the operations have no lemma yet) rewritten to name the new lemmas, and an entry in `CHANGELOG.md`
+
+## Acceptance criteria
+
++  [ ] `make check` and `make probes` pass from an empty build
++  [ ] The probe's rows are in `probes/README.md` with their sitting, and each transfer at S₃ × V₄ checks in under 10 ms
++  [ ] No sentence in the library or its documentation says that normality cannot be moved across the seal
+
+[#657]: https://github.com/ualib/agda-algebras/issues/657
+[#658]: https://github.com/ualib/agda-algebras/pull/658
 
 <!-- END GENERATED: milestone-3 -->
 
