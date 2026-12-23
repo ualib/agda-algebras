@@ -36,6 +36,10 @@ This pins Agda 2.9.0 and standard-library 2.4.1 via the repository's flake, whic
 
 `make check` checks every module through the generated aggregators (`src/Everything.agda`, and `src/EverythingLegacy.agda` for the frozen tree), so a slow module costs the build what it costs; it must not also cost every reader who imports a barrel (a module that only imports others, such as the root `agda-algebras` or `Examples.Classical.Groups`).  If a module you add takes 3 seconds or more to check on its own, as `make PROFILE=modules profile` reports after `make clean` (pinned to a performance core, if your processor has efficiency cores too), mark it `check-cost: heavy` in its front matter, say what it costs in its prose, and leave it out of its barrel, whose prose should link to it instead.  `make barrels` enforces this from the markers, and it fails as well on a module that is not a barrel and imports one (see [Imports](#imports) below); [Barrels and slow modules](docs/STYLE_GUIDE.md#barrels-and-slow-modules) in the style guide has the details.
 
+### Lemmas at a concrete structure
+
+At a concrete group whose operations compute (permutations, a Cayley table, a product or wreath product of such groups), Agda compares two spellings of one product by reducing both, in time that grows exponentially with the number of factors.  State a lemma for an arbitrary group and apply it at a concrete one with its elements given; in a module that applies lemmas at a concrete group, work in its sealed view (`Sealedᵍᵖ` of `Classical.Sealed.Group`, and `Sealedʳᵍ`, `Sealedᶜʳᵍ` for rings), compute in the group itself, and move a result between the two with the lemmas of `Classical.Sealed.Group`, their elements given.  [Comparisons at a concrete structure](docs/STYLE_GUIDE.md#comparisons-at-a-concrete-structure) in the style guide has the rules and the reasons, and `make probes` measures the cost.
+
 ### Editor
 
 We recommend Emacs with `agda-mode` or VSCode with the `banacorn.agda-mode` extension.  Launch your editor from inside `nix develop` so the pinned Agda is on `PATH`; if you keep several checkouts, read the next section.

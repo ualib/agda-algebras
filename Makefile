@@ -14,6 +14,7 @@
 #   make site                Build the MkDocs documentation site (in ./site/).
 #   make serve               Preview the docs site locally (http://127.0.0.1:8000).
 #   make profile             Type-check with Agda profiling enabled.
+#   make probes              Check the conversion-cost probes of probes/ and print their times.
 #   make clean               Remove .agdai artifacts and the generated aggregators.
 #
 # The two aggregators:
@@ -32,7 +33,7 @@
 #      where a path segment happens to contain the substring `agda`.
 # =============================================================================
 
-.PHONY: default all check test clean site serve serve-full html agda-md site-full fonts fonts-check fonts-test offline-check offline-check-test contrast-audit font-audit offline-audit design-audit profile project-plan unused-imports unused-imports-test check-links check-links-test gen-links barrels barrels-test span-classes span-classes-test corpus-stats corpus-stats-check corpus-stats-test docstrings docstrings-test docstrings-list docstrings-unused docstrings-json groups-test certificates-test Everything.agda EverythingLegacy.agda
+.PHONY: default all check test clean site serve serve-full html agda-md site-full fonts fonts-check fonts-test offline-check offline-check-test contrast-audit font-audit offline-audit design-audit profile project-plan unused-imports unused-imports-test check-links check-links-test gen-links barrels barrels-test span-classes span-classes-test corpus-stats corpus-stats-check corpus-stats-test docstrings docstrings-test docstrings-list docstrings-unused docstrings-json groups-test certificates-test probes Everything.agda EverythingLegacy.agda
 
 # -- Configuration -----------------------------------------------------------
 SRCDIR    := src
@@ -336,6 +337,35 @@ barrels: Everything.agda EverythingLegacy.agda
 barrels-test:
 	@echo "target: $@"
 	python3 scripts/python/test_barrels.py
+
+# The conversion-cost probes of probes/ (issue M1-24, ADR-002 section 1): each
+# module of probes/Probes/ is checked from a removed interface, under the
+# library's flags (its own pragma), a 4 GB heap and a 600 s timeout, with
+# --profile=definitions, and the definitions the profile lists are printed with
+# their times; a definition it does not list took under about 10 ms.  The
+# target fails when a probe does not check.  It is not part of `make check`,
+# and the modules under probes/agda-groups/, which need agda-groups, are not
+# checked here (their headers say how).  For times that compare, pin it to one
+# performance core and read the power state first (probes/README.md):
+#   cat /sys/class/power_supply/AC*/online && taskset -c 2 make probes
+PROBES := $(sort $(wildcard probes/Probes/*.agda))
+
+probes:
+	@echo "target: $@"
+	@log=$$(mktemp); status=0; \
+	for f in $(PROBES); do \
+	  m=$$(basename $$f .agda); \
+	  find _build -path "*/probes/Probes/$$m.agdai" -delete 2>/dev/null; \
+	  echo "== Probes.$$m"; \
+	  timeout 600 $(AGDA) +RTS -M4G -RTS -i probes --profile=definitions $$f > $$log 2>&1; \
+	  rc=$$?; \
+	  grep -E "^Probes\.$$m\." $$log | sed -E "s/^Probes\.$$m\.//"; \
+	  if [ $$rc -eq 124 ]; then \
+	    echo "   timed out after 600 s (the profile of a check that times out is lost)"; status=1; \
+	  elif [ $$rc -ne 0 ]; then \
+	    grep -v '^ *Checking' $$log | head -20; echo "   failed (exit $$rc)"; status=1; \
+	  fi; \
+	done; rm -f $$log; exit $$status
 
 # Validate the kramdown attribute spans on inline Agda names in the prose
 # (`` `Algebra`{.AgdaRecord} `` and kin) against Agda's own classification

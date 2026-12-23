@@ -39,16 +39,21 @@ Each concrete structure `X` ships as a quintuple of files, organized into five p
    `ℓ₀`–`ℓ₀` case, for downstream consumers (finite-template CSP, small finite
    lattices and groups, tutorial contexts) that do not need polymorphism.
 
-The five subtrees above are the *constituent* files of each structure.  A sixth
+The five subtrees above are the *constituent* files of each structure.  A further
 parallel subtree, [`Classical/Properties`][Classical.Properties], collects
 *derived* results: theorems about a fixed inhabitant of one of the structures (the
 order-theoretic view of a lattice, uniqueness of inverses in a group, `0 · x ≈ 0` in
 a ring) rather than part of the structure's definition.  Properties is sparser than
 the quintuple subtrees; it accretes per structure as concrete derived results land.
 
+Another, [`Classical/Sealed`][Classical.Sealed], holds the *sealed views*: the
+structure on the same setoid with its operations behind `opaque`, in which a
+development applies lemmas at a concrete structure whose operations compute,
+while it computes in the structure itself.
+
 The first axis (Signatures, Theories, Structures, Bundles, Small, plus Properties
-for derived results) is orthogonal to the second axis, which is the specific
-structure under consideration.
+for derived results and Sealed for sealed views) is orthogonal to the second axis,
+which is the specific structure under consideration.
 
 
 ### Cubical portability discipline
@@ -79,6 +84,7 @@ open import Classical.Equations        public
 open import Classical.Interpretations  public
 open import Classical.Operations       public
 open import Classical.Properties       public
+open import Classical.Sealed           public
 open import Classical.Signatures       public
 open import Classical.Small
 open import Classical.Structures       public

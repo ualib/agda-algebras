@@ -38,6 +38,7 @@
 [Setoid.Algebras.Products]: /Setoid/Algebras/Products/
 [Setoid.Algebras.Products.Finite]: /Setoid/Algebras/Products/Finite/
 [Setoid.Algebras.Reduct]: /Setoid/Algebras/Reduct/
+[Setoid.Algebras.Sealed]: /Setoid/Algebras/Sealed/
 [Setoid.Categories]: /Setoid/Categories/
 [Setoid.Categories.Adjunction]: /Setoid/Categories/Adjunction/
 [Setoid.Categories.Algebra]: /Setoid/Categories/Algebra/
@@ -159,6 +160,10 @@
 [Classical.Operations]: /Classical/Operations/
 [Classical.Properties]: /Classical/Properties/
 [Classical.Properties.Lattice]: /Classical/Properties/Lattice/
+[Classical.Sealed]: /Classical/Sealed/
+[Classical.Sealed.CommutativeRing]: /Classical/Sealed/CommutativeRing/
+[Classical.Sealed.Group]: /Classical/Sealed/Group/
+[Classical.Sealed.Ring]: /Classical/Sealed/Ring/
 [Classical.Signatures]: /Classical/Signatures/
 [Classical.Signatures.Finite]: /Classical/Signatures/Finite/
 [Classical.Signatures.Group]: /Classical/Signatures/Group/
@@ -391,6 +396,7 @@
 [Setoid/Algebras/Products.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Algebras/Products.lagda.md
 [Setoid/Algebras/Products/Finite.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Algebras/Products/Finite.lagda.md
 [Setoid/Algebras/Reduct.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Algebras/Reduct.lagda.md
+[Setoid/Algebras/Sealed.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Algebras/Sealed.lagda.md
 [Setoid/Categories.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Categories.lagda.md
 [Setoid/Categories/Adjunction.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Categories/Adjunction.lagda.md
 [Setoid/Categories/Algebra.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Setoid/Categories/Algebra.lagda.md
@@ -512,6 +518,10 @@
 [Classical/Operations.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Operations.lagda.md
 [Classical/Properties.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties.lagda.md
 [Classical/Properties/Lattice.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Properties/Lattice.lagda.md
+[Classical/Sealed.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed.lagda.md
+[Classical/Sealed/CommutativeRing.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/CommutativeRing.lagda.md
+[Classical/Sealed/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/Group.lagda.md
+[Classical/Sealed/Ring.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/Ring.lagda.md
 [Classical/Signatures.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures.lagda.md
 [Classical/Signatures/Finite.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures/Finite.lagda.md
 [Classical/Signatures/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures/Group.lagda.md
