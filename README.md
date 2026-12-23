@@ -9,7 +9,7 @@
 
 A formalization of universal algebra in [Agda][], built on the [Agda standard library][].  The library defines algebras, homomorphisms, congruences, terms, varieties, and the equational logic that underlies them, with a fully constructive proof of [Birkhoff's HSP theorem](https://agda-algebras.universalalgebra.org/Setoid/Varieties/HSP/#proof-of-the-hsp-theorem) at the centre.  It is being developed both as a working substrate for research in universal algebra and as a high-quality training corpus of Agda proofs for machine learning on formal mathematics.
 
-> **Status**.  Version 3.0.0 is the current release; it targets Agda 2.9.0 and standard-library 2.4.1.  Development continues on `master` toward further 3.x releases, in which a public name that changes is first deprecated, as the [deprecation policy](docs/STYLE_GUIDE.md#deprecation-policy) says.  See [`CHANGELOG.md`](CHANGELOG.md) for what each release holds and [`docs/GITHUB_PROJECT.md`](docs/GITHUB_PROJECT.md) for the milestone plan.
+> **Status**.  Version 3.1.0 is the current release; it targets Agda 2.9.0 and standard-library 2.4.1.  Development continues on `master` toward further 3.x releases, in which a public name that changes is first deprecated, as the [deprecation policy](docs/STYLE_GUIDE.md#deprecation-policy) says.  See [`CHANGELOG.md`](CHANGELOG.md) for what each release holds and [`docs/GITHUB_PROJECT.md`](docs/GITHUB_PROJECT.md) for the milestone plan.
 >
 > **Nix recommended**.  `nix develop` gives the exact toolchain CI tests; nixpkgs does not package Agda 2.9.0 yet, so the flake builds it from the release's sources.  [`INSTALL.md`](INSTALL.md) also covers Agda's prebuilt binaries and `cabal`.
 
@@ -76,7 +76,7 @@ nix develop
 
 inside a clone of the repository.  This pins Agda 2.9.0 and standard-library 2.4.1, writes a project-local Agda library configuration under `.agda/`, and bypasses any Agda or standard-library versions registered elsewhere on the host machine.
 
-A library that depends on agda-algebras can take this repository as a flake input and load its interface files instead of checking its modules: the flake exports the library with an interface file for every module as `packages.<system>.agda-algebras`, which CI pushes to the formalverification cache, and the downstream's libraries file names `${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib` beside the standard library, or its Agda is `agda.withPackages [ standard-library agda-algebras ]` from the package set `legacyPackages.<system>.agdaPackages`.  The cache holds the package for a commit CI built, such as the release `v3.0.0` (`github:ualib/agda-algebras/v3.0.0`), so pin the release or such a commit and let the downstream's nixpkgs follow agda-algebras' own; see [Using the library from another flake](INSTALL.md#using-the-library-from-another-flake) in `INSTALL.md`.
+A library that depends on agda-algebras can take this repository as a flake input and load its interface files instead of checking its modules: the flake exports the library with an interface file for every module as `packages.<system>.agda-algebras`, which CI pushes to the formalverification cache, and the downstream's libraries file names `${agda-algebras.packages.${system}.agda-algebras}/agda-algebras.agda-lib` beside the standard library, or its Agda is `agda.withPackages [ standard-library agda-algebras ]` from the package set `legacyPackages.<system>.agdaPackages`.  The cache holds the package for a commit CI built, such as the release `v3.1.0` (`github:ualib/agda-algebras/v3.1.0`), so pin the release or such a commit and let the downstream's nixpkgs follow agda-algebras' own; see [Using the library from another flake](INSTALL.md#using-the-library-from-another-flake) in `INSTALL.md`.
 
 [`INSTALL.md`](INSTALL.md) also has two paths without Nix, Agda's prebuilt binary and a `cabal` build from source, each with standard-library 2.4.1; CI tests only the toolchain the flake pins.
 
@@ -122,7 +122,7 @@ If you are redistributing or building on agda-algebras, please respect these lic
 
 Zenodo archives every release of agda-algebras under the concept DOI [10.5281/zenodo.5730533](https://doi.org/10.5281/zenodo.5730533), which resolves to the latest release, and gives each release a version DOI of its own; a paper that used one release should cite that release's version DOI, which its Zenodo record lists.  [`CITATION.cff`](CITATION.cff) holds the citation metadata, which GitHub's "Cite this repository" box offers in APA and BibTeX form.
 
-For v3.0.0, the current release, whose version DOI is [10.5281/zenodo.24706697](https://doi.org/10.5281/zenodo.24706697):
+For v3.0.0, whose version DOI is [10.5281/zenodo.24706697](https://doi.org/10.5281/zenodo.24706697):
 
 ```bibtex
 @software{agda-algebras_v3.0.0,
