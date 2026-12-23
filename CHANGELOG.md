@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 +  **Sealed views, and the conversion-cost probes** (M1-24, #654).  `Setoid.Algebras.Sealed` defines the sealed view `Sealed 𝑨` of an algebra: the same domain, with the interpretation of every symbol behind `opaque`, isomorphic to `𝑨` by the identity (`Sealed-≅`) and satisfying the same identities (`sealed-⊧`, `unsealed-⊧`).  `Classical.Sealed` gives the sealed views of groups, rings and commutative rings (`Sealedᵍᵖ`, `Sealedʳᵍ`, `Sealedᶜʳᵍ`), with lemmas that each sealed operation agrees with the original, that a nested product moves between a group and its sealed view one factor at a time (`sealed-∙-cong-group`, and `sealed-⁻¹-cong-group` for an inverse), and that a subgroup of a group is a subgroup of its sealed view and back.  At a concrete group whose operations compute, comparing two spellings of a product takes time exponential in the number of factors (seconds at six factors of A₅); in the sealed view it takes under 10 ms.  The style guide's "Comparisons at a concrete structure" gives the rule, ADR-002 §1 (amendment v2.3) the cause, `make probes` checks the probes of `probes/` and prints their times (CI runs it after `make check`, for the checks alone), and `probes/flag-cost.sh` measures what a pragma flag (such as `--call-by-name`, the flag of Agda issue 4060) costs where the library computes.
 
+### Changed
+
++  **The deprecation notices name no version for a removal** (M1-27, #662).  `3.1.0` removes no name deprecated in `3.0.0`, so the eight texts under `src/` that said a deprecated name or module would be removed in v3.1 now say that it will be removed in a later minor release: the message of the caret `_̂_`'s `WARNING_ON_USAGE` in `Setoid.Algebras.Basic`, with the module's footnote on it, and the deprecation notices of `Legacy.Base.Complexity`, `Legacy.Base.Complexity.Basic`, `Legacy.Base.Complexity.CSP`, `Legacy.Base.Functions.Transformers`, `Legacy.Base.Relations.Continuous` and `Legacy.Base.Varieties.Invariants`.  Where a notice said that the content is kept for one minor cycle, it says for at least one.
+
 ---
 
 ## [3.0.0] - 2026-12-01
