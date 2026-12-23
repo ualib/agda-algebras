@@ -70,11 +70,17 @@ of a shared runner mean nothing.
 +  `Probes.Move` moves a product from the sealed view to the group, five ways,
    and `Probes.SealedLength` compares products of sixteen to sixty-four factors
    at the sealed view.
++  `Probes.MoveNormal` moves normality and normal subgroups of both forms
+   between S₃ × V₄ and its sealed view, in three spellings, with
+   `sealed-subgroup` as the baseline, and applies `normal-conjugate-⊆` and
+   `conj-action-∙` to what moved, in each group; `Probes.MoveGroupTheory` uses
+   every other lemma of `Classical.Sealed.GroupTheory` once in each direction.
 +  `probes/agda-groups/Probes/` holds the issue's `Scratch.Encoding`, at
    agda-groups' symmetric groups, the comment's `Scratch.CopiesSym`, at a
    subgroup of Sym(m) taken as a group, and `Probes.SealedBaseline`, which runs
    the subgroup probes of agda-groups' issue 58 at the sealed view.
-+  `probes/Probes/Base/` defines the groups and bundles that the probes share.
++  `probes/Probes/Base/` defines the groups and bundles that the probes share,
+   and the normal subgroups of S₃ × V₄ (`Probes.Base.Normal`).
 +  `probes/flag-cost.sh` measures what a pragma flag costs where the library
    computes.
 
@@ -82,9 +88,9 @@ of a shared runner mean nothing.
 
 Each figure below names its sitting, and figures from two sittings are not
 compared.  Every sitting ran Agda 2.9.0, the standard library 2.4.1 and this
-library on the branch of M1-24, on mains power, pinned to one performance core
-of an Intel i9-12900H, while other sessions' Agda checks ran at times on other
-cores.  The sittings were as follows:
+library on the branch of M1-24 (S1 to S5) or of M3-16 (S6), on mains power,
+pinned to one performance core of an Intel i9-12900H, while other sessions'
+Agda checks ran at times on other cores.  The sittings were as follows:
 
 | Sitting | When | Core | What ran |
 | --- | --- | --- | --- |
@@ -93,6 +99,7 @@ cores.  The sittings were as follows:
 | S3 | 2026-12-20, 22:28 to 22:43 | 10 | everything else: `make probes` twice, with a copy of every probe module with `--call-by-name` after each run, and the rest once or twice |
 | S4 | 2026-12-20, 22:42 to 23:45 | 10 | `probes/flag-cost.sh --call-by-name --library` |
 | S5 | 2026-12-22, 00:10 to 00:40 | 10 | `Probes.Move`, `Probes.SealedLength` and `Probes.Placement`, and copies of `Probes.Move` with eight factors |
+| S6 | 2026-12-22, 22:10 to 22:14 | 2 | `make probes` twice, with `Probes.MoveNormal` and `Probes.MoveGroupTheory` |
 
 In S3 the two runs of `make probes` agreed within 22 percent on every row of
 100 ms or more (the median difference was 8 percent), and the first is given.
@@ -199,6 +206,55 @@ At the sealed view itself the time of a comparison is in proportion to the
 length of the product (`Probes.SealedLength`, S5): two spellings of a product of
 sixteen factors took under 10 ms, of thirty-two factors 14 ms, and of
 sixty-four factors 30 ms.
+
+## Moving normality and the rest of the group theory
+
+`Classical.Sealed.GroupTheory` moves what `Classical/Structures/Group/` builds
+from the operations (normality, normal subgroups, centralizers, simplicity and
+the rest) between a group and its sealed view.  `Probes.MoveNormal` moves the
+normality of the trivial subgroup and of S₃ × 1, S₃ × 1 as a `NormalSubgroup`,
+and the center 1 × V₄ as an `IsNormalSubgroup`, from S₃ × V₄ to its sealed view
+and back, in three spellings: both sides in the modules' own names (`own`), the
+group's side in the names of one opening (`mixed`), and both sides in the names
+of two openings, one at each group (`opened`).  It then applies two lemmas of
+`Conjugate` to the normality moved to the sealed view, and the same lemmas at
+S₃ × V₄ itself, in the same names.  In S6 (milliseconds, the two runs given)
+every move was under 10 ms, in every spelling, as was `sealed-subgroup` at the
+same group, and the rows were as follows:
+
+| Probe | `own` | `mixed` | `opened` |
+| --- | --- | --- | --- |
+| the moves, to the sealed view and back | under 10 | under 10 | under 10 |
+| `normal-conjugate-⊆` in the sealed view | under 10 | under 10 | under 10 |
+| `normal-conjugate-⊆` at S₃ × V₄ | under 10 | under 10 | |
+| a conjugate by a product, by `conj-action-∙`, in the sealed view | under 10 | under 10 | under 10 |
+| the same at S₃ × V₄ | 230, 230 | 187, 183 | |
+
+The control, a product of six factors compared through two openings of
+`Group-Op` at S₃ × V₄, took 214 and 216 ms.  So the moves cost nothing in any of
+the three spellings, unlike the move of a product (`Probes.Move`): the types of
+the normality lemmas hold no product of several factors.  What costs is a lemma
+whose statement multiplies several elements, applied at the group itself;
+applied in the sealed view after the move it took under 10 ms.  The probes of
+`conj-action-∙` give the normality proofs their elements: left implicit, the
+outer one is not solved at S₃ × V₄, where the conjugate computes to a pair and
+S₃ × 1, defined by matching on a pair, is stuck on the metavariable, while in
+the sealed view the conjugate is stuck and the element is solved.
+
+`Probes.MoveGroupTheory` uses each of the other lemmas once in each direction at
+S₃ × V₄, with both sides in the modules' own names and every element given, on
+facts that Agda decides at the group where there are such (an element of S₃ × 1
+that is not the identity, two pairs that commute and two that do not, the
+center's commutativity, a coset) and on an arbitrary hypothesis otherwise.  In
+S6 every one was under 10 ms.  The lemmas whose statement is an inclusion
+`A ⊆ B` leave its element implicit, and the module has a variant of each such
+probe that states the inclusion and leaves the element to Agda: the centralizer
+of S₃ × 1 and the center, moved to the sealed view, took 11 and 10 ms in each run,
+and the other variants, the converse moves among them, were under 10 ms.  The
+reading is that Agda finds the element of an inclusion of a predicate of the
+group by unification at the group, which reduces the predicate there, and finds
+it at once when the predicate is the sealed view's; so a use at a concrete group
+gives it.
 
 ## Where the cost comes from
 

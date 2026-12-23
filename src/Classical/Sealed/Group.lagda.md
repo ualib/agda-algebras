@@ -35,9 +35,10 @@ as follows:
 +  a subgroup of either group is a subgroup of the other, with the same
    predicate.
 
-Normality, and the other predicates that are defined from the operations, have no
-lemma here yet.  The identity isomorphism of the algebras is
-`Sealed-≅`{.AgdaFunction}.
+Normality, normal subgroups, and the other definitions of
+`Classical/Structures/Group/` that are built from the operations move by the
+lemmas of [Classical.Sealed.GroupTheory][], which are built from these.  The
+identity isomorphism of the algebras is `Sealed-≅`{.AgdaFunction}.
 
 Moving a product, that is, proving that the product taken in the sealed view
 equals the same product taken in `𝒢`, is itself a comparison at `𝒢`, where Agda

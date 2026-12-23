@@ -163,6 +163,7 @@
 [Classical.Sealed]: /Classical/Sealed/
 [Classical.Sealed.CommutativeRing]: /Classical/Sealed/CommutativeRing/
 [Classical.Sealed.Group]: /Classical/Sealed/Group/
+[Classical.Sealed.GroupTheory]: /Classical/Sealed/GroupTheory/
 [Classical.Sealed.Ring]: /Classical/Sealed/Ring/
 [Classical.Signatures]: /Classical/Signatures/
 [Classical.Signatures.Finite]: /Classical/Signatures/Finite/
@@ -521,6 +522,7 @@
 [Classical/Sealed.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed.lagda.md
 [Classical/Sealed/CommutativeRing.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/CommutativeRing.lagda.md
 [Classical/Sealed/Group.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/Group.lagda.md
+[Classical/Sealed/GroupTheory.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/GroupTheory.lagda.md
 [Classical/Sealed/Ring.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Sealed/Ring.lagda.md
 [Classical/Signatures.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures.lagda.md
 [Classical/Signatures/Finite.lagda]: https://github.com/ualib/agda-algebras/blob/master/src/Classical/Signatures/Finite.lagda.md

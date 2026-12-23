@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
++  **Normal subgroups and the rest of the group theory across the seal** (M3-16, #659).  `Classical.Sealed.GroupTheory` moves what `Classical/Structures/Group/` builds from a group's operations between the group and its sealed view, each in both directions: the conjugate of an element (`sealed-conj-group`) and of a subset; normality of a predicate that respects the equality (`sealed-isNormal`, `unsealed-isNormal`); normal subgroups in both of the library's forms (`sealed-normalSubgroup`, `sealed-isNormalSubgroup`); the trivial subgroup and the predicates of nontriviality built from it; centralizers and the center; commuting elements, non-commuting pairs and commutators (`sealed-commutator-group`); products of complexes, with permuting and factoring complexes; the coset relation; minimal normal subgroups and monoliths; simple and nonabelian simple groups (`sealed-isSimple`); and maximal subgroups.  `Classical.Sealed.Group` is unchanged, and the barrel `Classical.Sealed` exports the new module.  The probes `Probes.MoveNormal` and `Probes.MoveGroupTheory` measure each move at S₃ × V₄.
+
 ---
 
 ## [3.1.0] - 2026-12-23
