@@ -159,7 +159,8 @@ _̂_ : (f : OperationSymbolsOf 𝑆)(𝑨 : Algebra {𝑆 = 𝑆} α ρ) → Op 
 f ̂ 𝑨 = λ a → (Interp 𝑨) ⟨$⟩ (f , a)
 {-# WARNING_ON_USAGE _̂_
 "The combining-caret notation `_̂_` is deprecated as of v3.0 and will be removed
-in v3.1.  Use the ASCII `_^_` defined immediately above.  See ADR-002 §7."
+in a later minor release.  Use the ASCII `_^_` defined immediately above.  See
+ADR-002 §7."
 #-}
 ```
 
@@ -324,4 +325,4 @@ Lift-Alg 𝑨 ℓ₀ = Lift-Algʳ (Lift-Algˡ 𝑨 ℓ₀)
 [^3]: The `_^_` symbol is definitionally identical to `_̂_` and was introduced for
       grep-friendliness and to survive shell-pipeline tooling.  New `Classical/` code
       uses `_^_` exclusively; existing `Setoid/` code may continue to use `_̂_` until
-      v3.1.  See ADR-002 §7 for the rationale and per-tree policy.
+      its removal.  See ADR-002 §7 for the rationale and per-tree policy.
