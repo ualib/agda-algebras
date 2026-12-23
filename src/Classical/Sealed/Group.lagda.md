@@ -39,16 +39,17 @@ Normality, and the other predicates that are defined from the operations, have n
 lemma here yet.  The identity isomorphism of the algebras is
 `Sealed-≅`{.AgdaFunction}.
 
-A move is itself a comparison at `𝒢`, where Agda compares two spellings of a
-product by reducing both.  So the lemmas below are stated with the names of
-[Group-Op][Classical.Structures.Group.Basic] itself, opened without arguments
-(`mul 𝒢`, not the `_∙_` of `open Group-Op 𝒢`), and a use of one of them compares
-no copy of an operation with its original when the statement that uses the lemma
-writes the side of `𝒢` with the same names and gives the lemma its elements.  A
-statement that writes the side of `𝒢` with the names of its own opening of
-`Group-Op` pays for the comparison of each copy with its original, in time that
-grows exponentially with the length of the product.  The sealed side may be
-written with any names.
+Moving a product, that is, proving that the product taken in the sealed view
+equals the same product taken in `𝒢`, is itself a comparison at `𝒢`, where Agda
+compares two spellings of a product by reducing both.  So the lemmas below are
+stated with the names of [Group-Op][Classical.Structures.Group.Basic] itself,
+opened without arguments (`mul 𝒢`, not the `_∙_` of `open Group-Op 𝒢`), and a
+use of one of them compares no copy of an operation with its original when the
+statement that uses the lemma writes the side of `𝒢` with the same names and
+gives the lemma its elements.  A statement that writes the side of `𝒢` with the
+names of its own opening of `Group-Op` pays for the comparison of each copy with
+its original, in time that grows exponentially with the length of the product.
+The sealed side may be written with any names.
 
 The seal covers the operations and leaves the equality of `𝒢` as it is.  An
 implicit element that Agda cannot infer from an equation at `𝒢` is one that Agda

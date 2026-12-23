@@ -11,24 +11,26 @@ author: "the agda-algebras development team"
 This is the [Setoid.Algebras.Sealed][] module of the [Agda Universal Algebra Library][].
 
 The *sealed view* of an algebra `𝑨` has the same domain as `𝑨` and interprets
-each operation symbol as `𝑨` does, but through a definition that is `opaque`: an
-operation of the sealed view unfolds to the operation of `𝑨` only inside an
-`opaque` block whose `unfolding` clause names `sealed-interp`{.AgdaFunction}, and
-nowhere else.  The identity map is an isomorphism between the two, in each
-direction, so the sealed view satisfies exactly the identities that `𝑨` satisfies.
-What the seal takes away is evaluation, and only that.
+each operation symbol as `𝑨` does, but through a definition that is `opaque`.
+That is, an operation of the sealed view unfolds to the operation of `𝑨` only
+inside the `opaque` block where `sealed-interp`{.AgdaFunction} is defined
+(below), or inside an `opaque` block whose `unfolding` clause names it.  The
+identity map is an isomorphism between the two, in each direction, so `𝑨` and
+the sealed view of `𝑨` satisfy the same identities.  What the seal takes away is
+evaluation, and nothing more.
 
-The reason to want it is the cost of comparing terms at a concrete algebra.  When
-Agda compares two spellings of one term (say, a product written in a statement
-with names opened from one application of a module, and the same product in the
-type of a lemma that another module states), it reduces both sides to weak head
-normal form before it compares them.  At an algebra whose operations compute, the
-term that Agda's reduction machine hands back can be far larger than either
-spelling.  The curried operations of the classical structures read both of their
-arguments off one argument tuple, and at a structure whose operations compute
-(the permutations of a finite set, a group given by its table, a product or wreath
-product of such groups, the integers under multiplication) the time of such a
-comparison grows exponentially with the number of factors of a nested product;
+The motivation is the cost of comparing terms at a concrete algebra.  When Agda
+compares two spellings of one term (say, a product arising from one application
+of a module, and the same product appearing in a lemma that another module
+states), it reduces both sides to weak head normal form before it compares them.
+At an algebra whose operations compute, the term that Agda's reduction machine
+hands back can be far larger than either spelling.
+
+The curried operations of the classical structures read each of their arguments
+off one argument tuple, and at a structure whose operations compute (the
+permutations of a finite set, a group given by its table, a product or wreath
+product of such groups, the integers under multiplication, etc.) the time of such
+a comparison grows exponentially with the number of factors of a nested product;
 the place of each second factor, which holds the whole tuple, is where the growth
 comes from.  At a structure whose operations are stuck on variables, nothing
 grows.  At the sealed view, reduction stops at `sealed-interp`{.AgdaFunction}, and
@@ -40,18 +42,19 @@ So a development that works at a concrete algebra computes in the algebra itself
 view.  Identities pass between the two by `sealed-⊧`{.AgdaFunction} and
 `unsealed-⊧`{.AgdaFunction}, and the value of a term by
 `sealed-⟦⟧`{.AgdaFunction}.  The classical structures have sealed views of their
-own, built from this one in the modules under `Classical/Sealed/`, which add what
-each structure needs: [Classical.Sealed.Group][], for instance, moves products
-and subgroups.  A move between an algebra and its sealed view is itself a
-comparison at the algebra, so the style guide's rule for such comparisons applies
-to the move: its elements are given.
+own, built from this one in the modules under `Classical/Sealed/`, which add
+what each structure needs: [Classical.Sealed.Group][], for instance, moves
+products and subgroups between a group and its sealed view.  Moving the value of
+an operation across, that is, proving that the operation applied in the algebra
+equals the same operation applied in the sealed view, is itself a comparison at
+the algebra, so the lemma that makes the move is given its elements explicitly.
 
 A later module can open the seal.  Inside an `opaque` block with
 `unfolding sealed-interp`, a sealed operation computes, and every comparison in
-that block costs what it costs at `𝑨`.  Opening the seal is possible, and it is
+that block costs what it costs at `𝑨`.  Opening the seal is possible, but it is
 not the library's rule: the rule is to compute in `𝑨` and move the result across.
 An unfolding block suits a small fact about named elements that one proof needs,
-and never a product of variables, which is the case the seal exists for.
+and never a product of variables, which is the case the seal exists to handle.
 
 <!--
 ```agda
@@ -71,10 +74,11 @@ open Func renaming ( to to _⟨$⟩_ ; cong to ≈cong )
 
 -- Imports from the Agda Universal Algebra Library ----------------------------
 open import Overture.Operations                using  ( Op )
-open import Overture.Signatures                using  ( OperationSymbolsOf ; ArityOf ; 𝓞 ; 𝓥
-                                                      ; Signature )
+open import Overture.Signatures                using  ( 𝓞 ; 𝓥 ; OperationSymbolsOf
+                                                      ; ArityOf ; Signature )
 open import Overture.Terms.Basic               using  ( Term ; ℊ ; node )
-open import Setoid.Algebras.Basic              using  ( Algebra ; _^_ ; 𝔻[_] ; 𝕌[_] ; mkAlgebra )
+open import Setoid.Algebras.Basic              using  ( Algebra ; mkAlgebra ; _^_
+                                                      ; 𝔻[_] ; 𝕌[_] )
 open import Setoid.Homomorphisms.Isomorphisms  using  ( _≅_ ; ≅-mkAlgebra )
 open import Setoid.Terms.Basic                 using  ( module Environment )
 open import Setoid.Varieties.EquationalLogic   using  ( _⊧_≈_ )
@@ -128,15 +132,15 @@ the sealed one.  For every symbol `f` and tuple `a`, `(f ^ Sealed 𝑨) a` unfol
 
 #### The identity isomorphism
 
-The identity map on `𝔻[ 𝑨 ]` is a homomorphism from `𝑨` to its sealed view and from
-the sealed view back, by `sealed-interp-≈`{.AgdaFunction} and its symmetric form,
-and the two composites are the identity on the nose.  So `𝑨` and
-`Sealed 𝑨` are isomorphic, and `≅-mkAlgebra`{.AgdaFunction} of
+The identity map on `𝔻[ 𝑨 ]` is a homomorphism from `𝑨` to its sealed view and
+from the sealed view back, by `sealed-interp-≈`{.AgdaFunction} and its symmetric
+form, and the two composites are the identity on the nose.  So `𝑨` and `Sealed 𝑨`
+are isomorphic, and `≅-mkAlgebra`{.AgdaFunction} of
 [Setoid.Homomorphisms.Isomorphisms][] builds the isomorphism from the sealed
 interpretation and its two companions.  A property that isomorphisms preserve
-holds of `𝑨` exactly when it holds of `Sealed 𝑨`; the lemmas that carry a
-property across are those of the next section, for identities, and those of the
-modules under `Classical/Sealed/`.
+holds of `𝑨` exactly when it holds of `Sealed 𝑨`; the lemmas that carry a property
+across are those of the next section, for identities, and those of the modules
+under `Classical/Sealed/`.
 
 ```agda
   -- An algebra and its sealed view are isomorphic, by the identity both ways.
@@ -150,9 +154,9 @@ A term has the same value in `𝑨` and in its sealed view, in every environment
 induction on the term: a variable is looked up in the same environment, and a node
 is interpreted by `𝑨`'s interpretation on one side and the sealed one on the
 other, which agree by `sealed-interp-≈`{.AgdaFunction}, at argument tuples that
-agree by the induction hypothesis.  An identity therefore holds in `𝑨` if and
-only if it holds in the sealed view, which is how the classical structures carry
-their theories over to their sealed views.
+agree by the induction hypothesis.  An identity therefore holds in `𝑨` if and only
+if it holds in the sealed view, which is how the classical structures carry their
+theories over to their sealed views.
 
 The three lemmas are instances of general ones at the isomorphism
 `Sealed-≅`{.AgdaFunction}: `sealed-⟦⟧`{.AgdaFunction} is
@@ -169,7 +173,7 @@ structure imports, imports neither of those two.
   -- A term has the same value in 𝑨 and in its sealed view.
   sealed-⟦⟧ : {X : Type χ} (t : Term {𝑆 = 𝑆} X) (η : X → 𝕌[ 𝑨 ])
     → ⟦ t ⟧ᴬ ⟨$⟩ η ≈ ⟦ t ⟧ˢ ⟨$⟩ η
-  sealed-⟦⟧ (ℊ x)       η = refl
+  sealed-⟦⟧ (ℊ x) η = refl
   sealed-⟦⟧ (node f ts) η =
     trans  (≈cong (Interp 𝑨) (≡refl , λ i → sealed-⟦⟧ (ts i) η))
            (sealed-interp-≈ f (λ i → ⟦ ts i ⟧ˢ ⟨$⟩ η))

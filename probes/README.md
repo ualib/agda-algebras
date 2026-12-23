@@ -166,10 +166,11 @@ included.
 
 ## Moving between a group and its sealed view
 
-A move is a comparison at the group, so the cost above waits at the boundary.
-`Probes.Move` moves a product of k factors from the sealed view of S₃ × V₄ to
-the group, with the statement and the proof written in different ways
-(milliseconds, S5):
+Moving a product from the sealed view to the group, that is, proving that it
+equals the same product taken in the group, is itself a comparison at the group,
+so the cost above waits at the boundary.  `Probes.Move` moves a product of k
+factors from the sealed view of S₃ × V₄ to the group, with the statement and the
+proof written in different ways (milliseconds, S5):
 
 | The group's side written with | The proof | 4 | 6 | 8 |
 | --- | --- | --- | --- | --- |
