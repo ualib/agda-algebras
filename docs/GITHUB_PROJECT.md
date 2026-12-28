@@ -1503,7 +1503,7 @@ module Native {n : ℕ} (K : Pred (Perm n) 0ℓ) where
 
 ---
 
-### Issue M1-26: Release v3.1.0: the sealed views, the coset identities, and the changelog (#660)
+### Issue M1-26: Release v3.1.0: the sealed views, the coset identities, and the changelog (#660, closed)
 
 **Labels**: `documentation`, `milestone-1-infra`
 
@@ -1565,6 +1565,203 @@ As for [#647]: one session of about two hours for the texts and the proofs, then
 [#658]: https://github.com/ualib/agda-algebras/pull/658
 [#659]: https://github.com/ualib/agda-algebras/issues/659
 [agda-groups#66]: https://github.com/ualib/agda-groups/issues/66
+
+---
+
+### Issue M1-27: Deprecation notices that name v3.1 as the version of a removal (#662, closed)
+
+**Labels**: `documentation`, `milestone-1-infra`
+
+## Description
+
+`3.1.0` removes no deprecated name (William's decision on [#660], 2026-12-22), but eight lines under `src/` say that a deprecated name or module will be removed in `v3.1`.  Once `v3.1.0` is tagged they are false, and one of them is the message that Agda prints wherever a library uses the caret `_̂_`.  This issue rewords them before the release, so that they name no version.
+
+The eight lines, on `master` at 5c60918d, are as follows:
+
++  `src/Setoid/Algebras/Basic.lagda.md`: the message of `_̂_`'s `WARNING_ON_USAGE` ("will be removed in v3.1") and the module's third footnote (`Setoid/` code "may continue to use `_̂_` until v3.1").
++  The deprecation notice at the head of each of six modules: `Legacy.Base.Complexity`, `Legacy.Base.Complexity.Basic`, `Legacy.Base.Complexity.CSP`, `Legacy.Base.Functions.Transformers`, `Legacy.Base.Relations.Continuous` and `Legacy.Base.Varieties.Invariants`.
+
+Each will say instead that the removal comes in a later minor release, which the deprecation policy (`docs/STYLE_GUIDE.md`, "Deprecation policy") allows; where a notice says that the content is kept "for one minor cycle", it will say "for at least one minor cycle".
+
+## Tasks
+
++  [ ] Reword the eight lines, so that `git grep -n -E 'v3\.1' -- src` prints nothing.
++  [ ] Add an entry under "Changed" in the changelog's "[Unreleased]" section.
++  [ ] `nix develop --command make check` passes, and a module that uses `_̂_` sees the new message.
+
+## Acceptance criteria
+
++  [ ] `git grep -n -E 'v3\.1' -- src` prints nothing on `master`.
++  [ ] The release `v3.1.0` ([#660]) is cut after this merges.
+
+## Out of scope
+
++  Removing a deprecated name, which waits for a later release.
++  The 70 `WARNING_ON_USAGE` messages in 9 `Legacy/Base/` files that say "removal planned one minor cycle later", and the texts that state the cycle relative to the deprecating release (`src/Legacy/Base/DEPRECATED.md`, ADR-002): they name no version, and William decided to leave them.
+
+[#660]: https://github.com/ualib/agda-algebras/issues/660
+
+---
+
+### Issue M1-28: Decide the identities of a finite algebra by a Boolean fold over environments (#669)
+
+**Labels**: `enhancement`, `milestone-1-infra`
+
+## Description
+
+`Setoid.Algebras.Finite` decides a statement about a `FiniteAlgebra` that respects `≈`, with two, three or four universal quantifiers (`all²?`, `all³?`, `all⁴?`) or one existential (`exists?`), and `Setoid.Operations.Properties` decides eleven named laws of operations.  `Overture.BooleanFolds` ([#639]) has folds over `Fin` with soundness and completeness, by which a concrete certificate is accepted with one evaluation.  Nothing yet decides an arbitrary identity `𝑨 ⊧ p ≈ q` between terms over `Fin k`, for every `k`, in a `FiniteAlgebra 𝑨`.
+
+**The proposal** is a Boolean fold over the environments of enumerated elements, built one variable at a time (`envsᵇ (suc k) f = allᵇ λ i → envsᵇ k λ ρ → f (enum i ◂ ρ)`), with the following:
+
++  its soundness and completeness, for any statement about environments that respects pointwise `≈`;
++  the decision `⊧? p q : Dec (𝑨 ⊧ p ≈ q)`, by `decideᵇ`;
++  `⊧-by-refl p q refl`, by which a concrete algebra's identity is accepted.
+
+The value of a term is a setoid map of its environment, so an identity needs no proof of respect from the user.
+
+**A sketch** of the fold, its soundness and `⊧-by-refl` follows, with its imports left out.  It checks under the library's flags on `master` at 5c60918d, where `⊧-by-refl` accepts associativity for the meet of a chain and rejects a false identity.  Completeness and `⊧?` are not in it yet.
+
+```agda
+module Identities {𝑆 : Signature 𝓞 𝓥} {𝑨 : Algebra {𝑆 = 𝑆} α ρ} (𝑭 : FiniteAlgebra 𝑨) where
+  open Setoid 𝔻[ 𝑨 ]   using ( _≈_ ) renaming ( refl to ≈refl ; sym to ≈sym ; trans to ≈trans )
+  open Environment 𝑨   using ( ⟦_⟧ )
+  open FiniteAlgebra 𝑭 using ( _≟_ ; card ; enum ; enum-sur )
+
+  -- Environments over Fin k, and the pointwise equality of two of them.
+  Env : ℕ → Type _
+  Env k = Fin k → 𝕌[ 𝑨 ]
+
+  _≈ₑ_ : ∀ {k} → Env k → Env k → Type _
+  ρ₁ ≈ₑ ρ₂ = ∀ x → ρ₁ x ≈ ρ₂ x
+
+  -- An environment extended by a value for the first variable.
+  _◂_ : ∀ {k} → 𝕌[ 𝑨 ] → Env k → Env (suc k)
+  (a ◂ ρ′) zero     = a
+  (a ◂ ρ′) (suc x)  = ρ′ x
+
+  -- The conjunction of a test over every environment of enumerated values.
+  envsᵇ : (k : ℕ) → (Env k → Bool) → Bool
+  envsᵇ zero     f = f λ ()
+  envsᵇ (suc k)  f = allᵇ {card} λ i → envsᵇ k λ ρ′ → f (enum i ◂ ρ′)
+
+  -- Soundness, for a statement about environments that respects ≈ₑ.
+  envsᵇ-sound : (k : ℕ) (P : Env k → Type ℓ)
+    → (∀ {ρ₁ ρ₂} → ρ₁ ≈ₑ ρ₂ → P ρ₁ → P ρ₂) → (P? : ∀ ρ′ → Dec (P ρ′))
+    → T (envsᵇ k λ ρ′ → does (P? ρ′)) → ∀ ρ′ → P ρ′
+  envsᵇ-sound zero P resp P? t ρ′ = resp (λ ()) (does-sound (P? λ ()) t)
+  envsᵇ-sound (suc k) P resp P? t ρ′ =
+    resp agree (envsᵇ-sound k (λ σ → P (enum i ◂ σ)) (λ e → resp (extend e))
+                 (λ σ → P? (enum i ◂ σ))
+                 (allᵇ-sound (λ j → envsᵇ k λ σ → does (P? (enum j ◂ σ))) t i)
+                 (λ x → ρ′ (suc x)))
+    where
+    i = proj₁ (enum-sur (ρ′ zero))
+    agree : (enum i ◂ (λ x → ρ′ (suc x))) ≈ₑ ρ′
+    agree zero     = proj₂ (enum-sur (ρ′ zero))
+    agree (suc x)  = ≈refl
+    extend : ∀ {σ₁ σ₂} → σ₁ ≈ₑ σ₂ → (enum i ◂ σ₁) ≈ₑ (enum i ◂ σ₂)
+    extend e zero     = ≈refl
+    extend e (suc x)  = e x
+
+  -- An identity between terms over Fin k, by the nested fold.
+  ⊧ᵇ : ∀ {k} → (p q : Term {𝑆 = 𝑆} (Fin k)) → Bool
+  ⊧ᵇ {k} p q = envsᵇ k λ ρ′ → does ((⟦ p ⟧ ⟨$⟩ ρ′) ≟ (⟦ q ⟧ ⟨$⟩ ρ′))
+
+  -- How a concrete instance accepts an identity: ⊧-by-refl p q refl.
+  ⊧-by-refl : ∀ {k} → (p q : Term {𝑆 = 𝑆} (Fin k)) → ⊧ᵇ p q ≡ true → 𝑨 ⊧ p ≈ q
+  ⊧-by-refl {k} p q e =
+    envsᵇ-sound k (λ ρ′ → ⟦ p ⟧ ⟨$⟩ ρ′ ≈ ⟦ q ⟧ ⟨$⟩ ρ′)
+      (λ e′ h → ≈trans (≈sym (Func.cong ⟦ p ⟧ e′)) (≈trans h (Func.cong ⟦ q ⟧ e′)))
+      (λ ρ′ → (⟦ p ⟧ ⟨$⟩ ρ′) ≟ (⟦ q ⟧ ⟨$⟩ ρ′))
+      (≡true→T (⊧ᵇ p q) e)
+```
+
+**Measured** on associativity for the meet of a chain given by its Cayley table (Agda 2.9.0, the library's shell, no runtime options, each module checked alone), as follows:
+
++  At 32 elements (32,768 environments) the fold took 6.6 s and 0.35 GB, against 11.4 s and 1.6 GB for `all³?` with `from-yes`.
++  At 16 elements the fold took 2.2 s, against about 270 s for the same fold over the enumeration of `power-FiniteAlgebra`, whose indices are those of `Fin (16 ^ 3)`.  The two differ only in how they enumerate the environments, so a note in `Setoid.Algebras.Products.Finite` that its enumeration serves proofs, not evaluation, would save the next user that time.
+
+**Where it goes**: a module of its own beside `Setoid.Varieties.EquationalLogic`, which defines `_⊧_≈_`.  `Setoid.Algebras.Finite` imports no terms and need not begin to.
+
+## Tasks
+
++  [ ] The module: environments over `Fin k`, the fold with its soundness and completeness, `⊧?` and `⊧-by-refl`
++  [ ] An example under `src/Examples/`: an identity of an algebra given by a table, accepted by `refl`, and one of an algebra whose `≈` is coarser than `_≡_`
++  [ ] The note in `Setoid.Algebras.Products.Finite` on what its enumeration is for
++  [ ] An entry in `CHANGELOG.md`
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build
++  [ ] In a scratch copy, a false identity is rejected: its fold is `false`, which `refl` cannot equate with `true`
++  [ ] The pull request gives the time and the peak memory of the fold and of `all³?` with `from-yes` on one identity, measured in one sitting
+
+[#639]: https://github.com/ualib/agda-algebras/issues/639
+
+---
+
+### Issue M1-29: An existential fold, and the ternary fold of decisions, in Overture.BooleanFolds (#670)
+
+**Labels**: `enhancement`, `milestone-1-infra`
+
+## Description
+
+`Overture.BooleanFolds` ([#639]) has the universal fold `allᵇ` over `Fin n`, with `allᵇ-sound` and `allᵇ-complete`, and folds of decisions over one, two and four indices (`allᵈ`, `all²ᵈ`, `all⁴ᵈ`), each with its soundness and completeness.  It has no existential fold, and no fold of decisions over three indices.  So a check that some value makes a condition true has no fold for `refl` to accept, and a sweep over triples has to be nested by hand.
+
+**The proposal** is as follows:
+
++  `anyᵇ : (Fin n → Bool) → Bool`, the disjunction of a function's values, with `anyᵇ-complete` (a true value at some index makes the fold true) and `anyᵇ-sound` (a true fold returns an index whose value is true).
++  The lemmas that read a disjunction back, in the form of `T-∧ˡ`, `T-∧ʳ` and `T-∧-intro`, with every Boolean explicit: a true disjunct on either side makes a true disjunction, and a true disjunction has a true disjunct.
++  `all³ᵈ`, with `all³ᵈ-sound` and `all³ᵈ-complete`, beside `all²ᵈ` and `all⁴ᵈ`.
++  `any-sound` and `any-complete`, the same two lemmas for `any` of `Data.Bool.ListAction` over a list, beside `and-sound` and `and-complete`.
+
+A trial of the four checks under the library's flags on `master` at 5c60918d.
+
+**On the last of them**: the standard library proves both, as `any⁻` and `any⁺` in `Data.List.Relation.Unary.Any.Properties`.  Importing them takes a module that otherwise imports only `Overture.BooleanFolds` from 0.7 s to 2.1 s, and one that also imports `Setoid.Algebras.Finite` from 1.7 s to 2.1 s (Agda 2.9.0, in the library's shell, whose standard library comes with its interface files).  Each proof is a few lines by induction on the list.  They are restated here by William's decision of 2026-12-23, so that a light module need not import that one; the module's prose should say so, and the rule of [#656], which retires lemmas that restate the standard library's, does not reach them.
+
+## Tasks
+
++  [ ] `anyᵇ`, the disjunction lemmas, and `anyᵇ-sound` and `anyᵇ-complete`
++  [ ] `all³ᵈ`, `all³ᵈ-sound` and `all³ᵈ-complete`
++  [ ] `any-sound` and `any-complete` over a list, with the sentence on the standard library's `any⁻` and `any⁺`
++  [ ] An entry in `CHANGELOG.md`
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build
++  [ ] Each new fold comes with its soundness and its completeness
+
+[#639]: https://github.com/ualib/agda-algebras/issues/639
+[#656]: https://github.com/ualib/agda-algebras/issues/656
+
+---
+
+### Issue M1-30: Move the Boolean counts of Setoid.Congruences.Presented.Decidable to an Overture module (#672)
+
+**Labels**: `enhancement`, `milestone-1-infra`
+
+## Description
+
+`Setoid.Congruences.Presented.Decidable` defines `bit`, `rowCount` and `matCount`, which count the true Booleans of a value, of a vector over `Fin n` and of a matrix over `Fin m` and `Fin n`, each with its `-bound`, `-mono` and `-strict` lemmas, and `bit-flip` beside them.  None of them uses a setoid or a congruence: they are arithmetic on Booleans, of the kind `Overture.BooleanFolds` holds.  Where they are, a module that needs only the counts imports `Setoid.Congruences.Presented.Decidable` and everything that it imports.
+
+**What that costs** is as follows:
+
++  Following the import lines at v3.0.0 (a986958), the import closure of `Setoid.Congruences.Presented.Decidable` holds 16 modules of this library and 197 of the standard library; that of `Overture.BooleanFolds` holds 1 and 76.
++  Measured downstream with Agda 2.9.0, in a library at v3.0.0 that already checks the modules of this library it uses: a module that imports only the three counts checks 47 more modules, in about 16 s.  That library restates the counts and their lemmas instead.
+
+**The proposal**: move `bit`, `rowCount`, `matCount`, `bit-flip` and the lemmas to a module of their own under `Overture` (say `Overture.BooleanCounts`), beside `Overture.BooleanFolds`, importing from the standard library only what they use (`Data.Bool.Base`, `Data.Empty`, `Data.Fin.Base`, `Data.Nat.Base`, `Data.Nat.Properties`, `Data.Product`, `Function` and the negation and equality modules); and re-export them from `Setoid.Congruences.Presented.Decidable`, so that no import breaks.
+
+## Tasks
+
++  [ ] The new module, with the counts and their lemmas moved into it unchanged
++  [ ] The re-export from `Setoid.Congruences.Presented.Decidable`
++  [ ] An entry in `CHANGELOG.md`
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build
++  [ ] Every module that imported the counts from `Setoid.Congruences.Presented.Decidable` checks unchanged
++  [ ] The new module's import closure holds no `Setoid` module
 
 <!-- END GENERATED: milestone-1 -->
 
@@ -2245,6 +2442,30 @@ Proposed, as follows:
 Out of scope: the Galois connection for a finite domain, the dichotomy theory, and finite or decidable representations of instances, which belong downstream (as decided when Milestones 7 and 9 closed).
 
 Compatibility: within the library only `Setoid.Complexity` and the legacy copy `Legacy.Base.Complexity.CSP` use these records (checked at v3.0.0).  Changing the domain type of `CSPInstance` breaks downstream users, so the release notes should say so, or the present record could stay beside the new one for a release.
+
+---
+
+### Issue M2-10: Say in Setoid.Complexity.CSP that the levels ι and ρʳ must be given (#668)
+
+**Labels**: `documentation`, `milestone-2-consolidation`
+
+## Description
+
+`Constraint` and `CSPInstance` of `Setoid.Complexity.CSP` take two levels as implicit module parameters that nothing else in their types determines: `ι`, of a constraint's arity and of the index of an instance's constraints, and `ρʳ`, of the constraint relations.  A type that names either record must therefore give both, as in `Constraint {ι = 0ℓ} {ρʳ = 0ℓ} V dom`.  Without them Agda reports unsolved metavariables at the record's name, and the message does not say that they are levels.  The module's "Note on `ρʳ`" explains why `ρʳ` is fixed at the module level, but not that it and `ι` must be given.
+
+**The proposal** is one sentence in that note, saying so, with the example.
+
+[#652] proposes to rework these records and to review the module's prose.  If it is done first, the sentence goes in with it, about whatever levels its records then leave undetermined.
+
+## Tasks
+
++  [ ] The sentence in the note, with the example
+
+## Acceptance criteria
+
++  [ ] `make check` passes, and the example's type checks where `V` and `dom` are in scope
+
+[#652]: https://github.com/ualib/agda-algebras/issues/652
 
 <!-- END GENERATED: milestone-2 -->
 
@@ -3097,7 +3318,7 @@ A scratch module checked each of these five routes at an arbitrary group (exit 0
 
 ---
 
-### Issue M3-16: Normal subgroups moved between a group and its sealed view (#659)
+### Issue M3-16: Normal subgroups moved between a group and its sealed view (#659, closed)
 
 **Labels**: `enhancement`, `milestone-3-classical`
 
@@ -3133,6 +3354,73 @@ For rings, the operations are all there is to move: the library defines no subri
 
 [#657]: https://github.com/ualib/agda-algebras/issues/657
 [#658]: https://github.com/ualib/agda-algebras/pull/658
+
+---
+
+### Issue M3-17: Congruences, the normal core and closure, and group actions moved between a group and its sealed view (#665)
+
+**Labels**: `enhancement`, `milestone-3-classical`
+
+## Description
+
+[#659] adds `Classical.Sealed.GroupTheory`, which moves the group-level definitions of `Classical/Structures/Group/` that are built from a group's operations between a group `𝒢` and its sealed view `Sealedᵍᵖ 𝒢`: conjugation and normality, both forms of normal subgroup, the trivial subgroup and the predicates of nontriviality built from it, centralizers and the center, commuting elements and commutators, products of complexes, the coset relation, minimal normal subgroups, monoliths, simple groups and maximal subgroups.  Its inventory of the directory found the rest of what is built from the operations, and William decided on 2026-12-22 that those definitions go to an issue of their own: most of them are built from the congruences or the subuniverses of the group's algebra, and moving those across the seal is a lemma at the level of algebras, outside `Classical/Sealed/`.  This is that issue.
+
+**What is left** is as follows:
+
++  **The congruences of the group's algebra**.  `Con 𝑮` and `Con (Sealed 𝑮)` are the congruences of two algebras on one setoid whose interpretations agree up to the equality, so a congruence of one is a congruence of the other, with the same relation.  The lemma belongs at the level of algebras, in `Setoid.Algebras.Sealed` or beside it.  With it move `congruenceOf`, `normalOf` and the order isomorphism `NormalCongruenceIso` of `Classical.Structures.Group.Congruences`, and `𝟘ⁿ` and the lattice isomorphism of `Classical.Structures.Group.NormalSubgroupLattice`.
++  **The normal closure** `NormalClosureᵈ.⟪_⟫`, built from the congruence that a pair generates in `𝑮`, and its decision procedure, which needs a `FiniteAlgebra (Sealed 𝑮)`.  That record holds only the domain, so it is the record of `𝑮` restated, again a lemma at the level of algebras, which `MinimalNormalDescent` and `Classify` need as well.
++  **The lattice of subuniverses** (`Subᴸ` of `Setoid.Subalgebras.CompleteLattice`, through `GroupSublattice`): a predicate that respects the equality is a subuniverse of one algebra exactly when it is one of the other, by `sealed-isSubgroup`, but the lattice operations are taken in two lattices.
++  **The coset algebras** of `Classical.Structures.Group.GSet` (`cosetAlgebra`) and `Classical.Structures.Group.RegularAction` (`cosetRel`, `Kθ`, `cosetCon`): the coset algebra of `𝒢` and that of its sealed view are two algebras whose operations agree, and whether they are related by an isomorphism, or the coset algebra is itself sealed, is part of the question.
++  **The normal core** `Core.core` of `Classical.Structures.Group.NormalCore`, the meet of the conjugates of a subgroup in the subuniverse lattice of `𝑮`: its predicate moves by the conjugate lemmas of `Classical.Sealed.GroupTheory`, but the meet is taken in two lattices.
++  **The evaluation of closure terms**, `⟦_⟧` of `Classical.Structures.Group.NormalClosure`: the value of a term in the sealed view agrees with its value in `𝒢`, by induction on the term with `sealed-conj-group`.  The module also holds the congruence generation that `⟪_⟫` needs, ten modules more than `Classical.Sealed.GroupTheory` imports, so the lemma's place is part of the question.
++  **The group actions** of `Classical.Structures.Group.IndexAction`: a `RightAction I 𝒢`, whose laws are stated with the identity and the product, is an action of the sealed view, and back; with it move `Faithful` and `IsCosetAction`.
++  **Two records**: `Normalᵈ` of `Classical.Structures.Group.MinimalNormalDescent`, a normal subgroup with a decision procedure, which moves as `sealed-decSubgroup` moves a decidable subgroup; and `NontrivialCenterless` of `Classical.Structures.Group.Simple`.
+
+**Order**.  This starts after the pull request for [#659] merges, since `Classical.Sealed.GroupTheory` is on its branch.  It does not wait for [#657]: under a sealed default these would still be the lemmas that carry a fact computed in the transparent twin over to the sealed structure.
+
+## Tasks
+
++  [ ] A lemma that a congruence of an algebra is a congruence of its sealed view, and back, at the level of algebras, and the moves of `congruenceOf`, `normalOf`, `⟪_⟫`, `𝟘ⁿ` and the two isomorphisms built on it
++  [ ] `FiniteAlgebra` of the sealed view
++  [ ] The moves of the lattice of subuniverses, the coset algebras, the normal core, the evaluation of closure terms, the group actions, `Normalᵈ` and `NontrivialCenterless`, or for each the reason it needs none
++  [ ] Each lemma placed by its measured import cost, as [#659] placed its lemmas, and each probed at S₃ × V₄ beside `Probes.MoveGroupTheory`
+
+## Acceptance criteria
+
++  [ ] `make check` and `make probes` pass from an empty build
++  [ ] Each move written by the rule (the modules' own names, every element given) checks in under 10 ms at S₃ × V₄, and the rows are in `probes/README.md` with their sitting
+
+[#657]: https://github.com/ualib/agda-algebras/issues/657
+[#659]: https://github.com/ualib/agda-algebras/issues/659
+
+---
+
+### Issue M3-18: The empty signature in Classical.Signatures (#667)
+
+**Labels**: `enhancement`, `milestone-3-classical`
+
+## Description
+
+A set with no operations, such as the domain of a relational structure, is an `Algebra` over the signature that has no operation symbols.  `Classical.Signatures` has the signatures of groups, lattices, magmas, monoids, rings and unary algebras, but not that one, so each user writes it out.  `Examples.Setoid.CongruenceLattice` and `Examples.Setoid.SubalgebraLattice` both define `𝑆₀ = ⊥ , λ ()`, and then build the two-element algebra `𝟚` by writing out the interpretation of no symbols.  (`Sig-Unary ⊥` has no operation symbols either, but nothing in the library says so, and its name suggests unary operations.)
+
+**The proposal** is a module `Classical.Signatures.Empty`, written to the pattern that `Classical.Signatures.Magma` sets, with the following:
+
++  `Sig-Empty : Signature 0ℓ 0ℓ`, at level zero as `Sig-Group`, `Sig-Lattice`, `Sig-Magma`, `Sig-Monoid` and `Sig-Ring` are;
++  its `FiniteSignature` witness in `Classical.Signatures.Finite`, with zero symbols and every other field an empty case split;
++  its use in the two examples, where `𝟚` becomes `mkAlgebraₚ Bool (λ ()) (λ ())`.
+
+With `mkAlgebraₚ`, any set is then an algebra in one line: `mkAlgebraₚ A (λ ()) (λ ())`.  A trial of the three on `master` at 5c60918d checks, both examples included.
+
+## Tasks
+
++  [ ] `Classical.Signatures.Empty`, re-exported by `Classical.Signatures`, and the `FiniteSignature` witness
++  [ ] The two examples rewritten with `Sig-Empty` and `mkAlgebraₚ`
++  [ ] An entry in `CHANGELOG.md`
+
+## Acceptance criteria
+
++  [ ] `make check` passes from an empty build
++  [ ] No module but `Classical.Signatures.Empty` defines a signature with no operation symbols
 
 <!-- END GENERATED: milestone-3 -->
 
